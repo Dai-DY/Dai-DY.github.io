@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="CS180 final project by Dongyang Dai: from a walk-around video of a real car to a buildable LEGO model. The pipeline stage by stage, what we built in each stage, and the experiments that test it.">
+
+  <title>Car2Brick | CS180 Final Project</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="report">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="scroll-container" id="top">
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../" class="personal-logo" aria-label="Dongyang Dai, back to the portfolio">
+          <span class="logo-mark">DD</span>
+          <span class="logo-copy"><strong>Dongyang Dai</strong><small>CS180 · Final project</small></span>
+        </a>
+        <ul class="site-menu">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#photos3d">Pipeline</a></li>
+          <li><a href="#controlnet">ControlNet</a></li>
+          <li><a href="#build">Building</a></li>
+          <li><a href="#splice">Two-car splice</a></li>
+          <li><a href="#gallery">Results</a></li>
+        </ul>
+        <a href="../" class="nav-button">Portfolio <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- ================= HERO ================= -->
+      <section class="report-hero" aria-labelledby="page-title">
+        <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-grid">
+            <div>
+              <div class="tag">
+                <p class="tagtext white">UC Berkeley <span class="dot">•</span> CS 180 <span class="dot">•</span> <span class="scalable">Final project</span></p>
+              </div>
+              <p class="hero-kicker">Car2Brick</p>
+              <h1 id="page-title">From a real car<br><span class="gradient-text">to LEGO bricks.</span></h1>
+              <p class="hero-intro">We walk once around a parked car with a camera and get back a LEGO model of it, built from real LEGO parts that connect to each other. This page tells how each stage works, what we built for it, and what the experiments say.</p>
+              <div class="hero-meta">
+                <span class="chip">Input <b>~200 photos</b> of one car</span>
+                <span class="chip">Output <b>real LEGO parts</b>, one piece</span>
+                <span class="chip">Scale <b>12 studs</b> wide</span>
+              </div>
+              <div class="hero-actions">
+                <a href="#overview" class="gradient-button"><span>Read the story</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18L18 6M18 6H10M18 6V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </a>
+                <a href="#gallery" class="text-button">See the results <span aria-hidden="true">↓</span></a>
+              </div>
+            </div>
+            <div>
+              <figure class="hero-media">
+                <img width="800" height="396" src="./media/pipeline/pipeline_536.webp" loading="eager" alt="Animation on a white sedan: the input video, the 3D model from the photos, the LEGO-style pictures, the LEGO-style 3D model, the model snapped to the LEGO grid, the build level by level and the final LEGO model">
+                <figcaption>One white sedan, from video to LEGO.</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="stat-row" aria-label="Project in numbers">
+            <div class="stat"><span class="num">12</span><p>real cars from the CO3D dataset carried through the whole pipeline</p></div>
+            <div class="stat"><span class="num">3,832</span><p>LEGO cars in the BrickNet library that our part set, training data and rules come from</p></div>
+            <div class="stat"><span class="num">5,000</span><p>training steps of our Lattice ControlNet branch on Hunyuan3D-2, on a rented A6000</p></div>
+            <div class="stat"><span class="num">10 / 11</span><p>LEGO models in one connected piece, every part attached to the parts below it</p></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="report-shell">
+        <!-- ================= CONTENTS ================= -->
+        <nav class="toc" aria-label="Contents">
+          <button class="toc-toggle" type="button" aria-expanded="false">Contents ☰</button>
+          <div class="toc-inner">
+            <p class="toc-title">Contents</p>
+            <ol>
+              <li><a href="#overview"><span>01</span>Overview</a></li>
+            </ol>
+            <p class="toc-group">The pipeline</p>
+            <ol>
+              <li><a href="#photos3d"><span>02</span>Carving the car from photos</a></li>
+              <li><a href="#prep"><span>03</span>Cleaning the photos</a></li>
+              <li><a href="#refs"><span>04</span>Redrawing it as LEGO</a></li>
+              <li><a href="#shape"><span>05</span>One picture to 3D</a></li>
+              <li><a href="#controlnet"><span>06</span>Lattice ControlNet</a></li>
+              <li><a href="#colour"><span>07</span>Painting the shape</a></li>
+              <li><a href="#build"><span>08</span>Reverse building</a></li>
+            </ol>
+            <p class="toc-group">Beyond the pipeline</p>
+            <ol>
+              <li><a href="#splice"><span>09</span>Two-car splice</a></li>
+              <li><a href="#gallery"><span>10</span>Results</a></li>
+              <li><a href="#cs180"><span>11</span>CS180 ideas &amp; lessons</a></li>
+            </ol>
+          </div>
+        </nav>
+
+        <article class="article">
+          <!-- ================= 01 OVERVIEW ================= -->
+          <section class="chapter" id="overview" aria-labelledby="h-overview">
+            <p class="chapter-label">01 · Overview</p>
+            <h2 id="h-overview">Draw it like a LEGO designer, then build it with real parts</h2>
+            <p class="lede">A box of bricks shaped like the car is easy. What we wanted was a model that looks the way an official LEGO designer would build it: tiles and curved slopes on top, real wheels, dark glass, and every part actually connected.</p>
+            <p>No dataset pairs real cars with LEGO models, so we could not learn that mapping directly. Instead we split the job in two. Generative models first <em>draw</em> what a LEGO version of this particular car should look like, as pictures and then as a 3D model. Then our solver finds real LEGO parts, on a real stud grid, that reproduce the drawing and hold together. Each stage below is one step of that idea, shown on the same white sedan.</p>
+
+            <div class="flow tight" style="--arrow-y: 38%">
+              <figure class="step"><a class="stage" href="#photos3d"><img width="942" height="663" loading="lazy" src="./media/r/hull_color.webp" alt="The 3D model of the white sedan carved from its photos"></a><span class="step-n">Reconstruct</span><span class="step-t">The real car in 3D</span><span class="step-d">shape, size and wheels from ~200 photos</span></figure>
+              <figure class="step"><a class="stage" href="#prep"><img width="628" height="571" loading="lazy" src="./media/s/prep_final.webp" alt="The front photo with the windows painted dark and the reflections removed"></a><span class="step-n">Clean</span><span class="step-t">Clean photos</span><span class="step-d">windows found and painted, reflections gone</span></figure>
+              <figure class="step"><a class="stage" href="#refs"><img width="609" height="557" loading="lazy" src="./media/s/ref_prep.webp" alt="A LEGO-style picture of the white sedan"></a><span class="step-n">Redraw</span><span class="step-t">LEGO-style pictures</span><span class="step-d">the car, redrawn as a LEGO set</span></figure>
+              <figure class="step"><a class="stage" href="#shape"><img width="958" height="691" loading="lazy" src="./media/r/shape_r3.webp" alt="The grey LEGO-style 3D shape generated from the picture"></a><span class="step-n">Lift to 3D</span><span class="step-t">LEGO-style 3D</span><span class="step-d">a 3D model with LEGO relief</span></figure>
+              <figure class="step"><a class="stage" href="#colour"><img width="994" height="721" loading="lazy" src="./media/r/tex_raw.webp" alt="The 3D model painted by MV-Adapter"></a><span class="step-n">Paint</span><span class="step-t">Colours</span><span class="step-d">painted on the shape</span></figure>
+              <figure class="step"><a class="stage" href="#build"><img width="986" height="701" loading="lazy" src="./media/r/final_536.webp" alt="The finished LEGO model of the white sedan"></a><span class="step-n">Build</span><span class="step-t">Real LEGO parts</span><span class="step-d">snapped to studs, grown from one plate</span></figure>
+            </div>
+
+            <h3>What we built</h3>
+            <p>Big pretrained models do the drawing. Everything that turns their output into a LEGO car, and everything that checks it, is ours:</p>
+            <div class="contrib">
+              <a href="#photos3d"><span class="cn">01</span><b>Real-car reconstruction</b><span>CO3D filtering, GPU visual hull, car frame, wheels, part labels.</span></a>
+              <a href="#prep"><span class="cn">02</span><b>Window-aware photo prep</b><span>Find glass, remove reflections, paint it, in the order that works.</span></a>
+              <a href="#refs"><span class="cn">03</span><b>Picking the best drawing</b><span>Depth-locked generation and a score that throws out bad seeds.</span></a>
+              <a href="#controlnet"><span class="cn">04</span><b>Lattice ControlNet</b><span>A trained branch on Hunyuan3D-2 with 3,832 library cars.</span></a>
+              <a href="#gallery"><span class="cn">05</span><b>Web demo</b><span>The pipeline merged into our team's web app as extra build methods.</span></a>
+              <a href="#build"><span class="cn">06</span><b>Reverse-building solver</b><span>Grid finding, snapping, onion growth with CP-SAT, fusing.</span></a>
+              <a href="#splice"><span class="cn">07</span><b>Two-car splice</b><span>Project 2's Laplacian pyramid, moved to 3D distance fields.</span></a>
+              <a href="#build-summary"><span class="cn">08</span><b>Experiments</b><span>Each stage measured on the final LEGO build.</span></a>
+            </div>
+            <p>This is a team project. Besides this pipeline, Prince built Shape2Brick, a separate voxel route, and the web front end; at the end we merged the pipeline into that web app as extra build methods.</p>
+          </section>
+
+          <!-- ================= 02 STAGE 0 ================= -->
+          <section class="chapter" id="photos3d" aria-labelledby="h-photos3d">
+            <p class="chapter-label">02 · Reconstruction</p>
+            <h2 id="h-photos3d">Carving the real car out of its photos</h2>
+            <p class="lede">Every later stage needs the car's shape, true size, wheel positions and parts in one fixed frame. We get them from a visual hull, carved from the car's outline in each photo.</p>
+            <p>The obvious tool, dense multi-view stereo, matches badly on cars: shiny paint, little texture, reflections that move with the camera. The car's <em>outline</em>, on the other hand, is reliable in every photo. So we keep only the space that every camera agrees is "car".</p>
+
+            <div class="flow" style="--arrow-y: 30%">
+              <figure class="step"><a class="stage photo" data-enlarge href="./media/s/co3d_1.webp"><img width="633" height="348" loading="lazy" src="./media/s/co3d_1.webp" alt="One frame of the walk-around video of the white sedan"></a><span class="step-n">In</span><span class="step-t">A walk-around video</span><span class="step-d">202 frames with camera poses</span></figure>
+              <figure class="step"><a class="stage photo" data-enlarge href="./media/s/co3d_mask.webp"><img width="633" height="348" loading="lazy" src="./media/s/co3d_mask.webp" alt="The car mask of one frame: the car in cyan on black"></a><span class="step-n">Per photo</span><span class="step-t">Where is the car?</span><span class="step-d">a mask: car or background</span></figure>
+              <figure class="step"><a class="stage" data-enlarge href="./media/r/hull_grey.webp"><img width="942" height="663" loading="lazy" src="./media/r/hull_grey.webp" alt="The visual hull of the sedan in grey"></a><span class="step-n">Carve</span><span class="step-t">Visual hull</span><span class="step-d">4.49 × 2.00 × 1.48 m</span></figure>
+              <figure class="step"><a class="stage" data-enlarge href="./media/r/hull_labels.webp"><img width="942" height="663" loading="lazy" src="./media/r/hull_labels.webp" alt="The hull coloured by part: windows blue, headlights yellow, wheels brown, plate green"></a><span class="step-n">Label</span><span class="step-t">Which part is where</span><span class="step-d">windows, lights, wheels, plate</span></figure>
+            </div>
+
+            <div class="split">
+              <div class="diagram">
+                <svg viewBox="0 0 520 312" role="img" aria-label="Top view: three cameras look at a car; each keeps only the cone where it sees the car; the hull is the region inside all cones">
+                  <polygon points="60,52 920,318 782,589" fill="#28d0e8" fill-opacity="0.05" stroke="#28d0e8" stroke-opacity="0.5" stroke-dasharray="4 5"/>
+                  <polygon points="470,50 -258,580 -390,317" fill="#fddc8b" fill-opacity="0.05" stroke="#fddc8b" stroke-opacity="0.5" stroke-dasharray="4 5"/>
+                  <polygon points="262,292 -69,-545 593,-545" fill="#cdb4ff" fill-opacity="0.05" stroke="#cdb4ff" stroke-opacity="0.5" stroke-dasharray="4 5"/>
+                  <polygon points="312,165 262,202 212,165 199,134 262,115 325,134" fill="#28d0e8" fill-opacity="0.16" stroke="#28d0e8" stroke-width="2" stroke-linejoin="round"/>
+                  <rect x="208" y="126" width="108" height="46" rx="20" fill="#e9e9ea"/>
+                  <rect x="236" y="132" width="36" height="34" rx="6" fill="#2a2d33"/>
+                  <g fill="#fff"><circle cx="60" cy="52" r="9"/><circle cx="470" cy="50" r="9"/><circle cx="262" cy="292" r="9"/></g>
+                  <g font-size="12" fill="#a8aab2"><text x="74" y="40">camera 1</text><text x="400" y="34">camera 2</text><text x="276" y="296">camera 3</text></g>
+                  <text x="340" y="210" font-size="12.5" fill="#28d0e8">visual hull: inside every cone</text>
+                  <text x="132" y="230" font-size="12.5" fill="#d3d4d9">the car</text>
+                  <path d="M178 226 L222 170" stroke="#d3d4d9" stroke-width="1"/>
+                </svg>
+                <p class="d-cap">Top view. Each camera can only rule out space it sees as background, so the hull is a little larger than the car, and it cannot carve hollows such as door bottoms.</p>
+              </div>
+              <div class="code">
+                <div class="code-h">The carving rule</div>
+<pre><span class="c"># keep a voxel unless photos say "background"</span>
+<span class="k">for</span> v <span class="k">in</span> voxels:
+    views = <span class="f">cameras_that_see</span>(v)
+    out   = <span class="f">sum</span>(<span class="k">not</span> mask[c][<span class="f">project</span>(c, v)]
+                <span class="k">for</span> c <span class="k">in</span> views)
+    keep[v] = out &lt;= <span class="n">0.06</span> * <span class="f">len</span>(views)
+    <span class="c"># 6 % tolerance: one bad mask or pose</span>
+    <span class="c"># must not punch a hole in the car</span>
+
+<span class="c"># coarse pass over the scene, then a fine</span>
+<span class="c"># pass inside the car's bounding box (GPU)</span></pre>
+              </div>
+            </div>
+
+            <ol class="rail">
+              <li><b>Choosing cars a hull can work on.</b> A hull carves only where some photo shows background, so the whole car must stay in frame and the cameras must go round it. Of CO3D's 568 car videos we kept landscape ones with at least 100 frames (189), then those where the car never touches the image edge (45), then those whose cameras cover at least 85 % of the circle (36). We downloaded just those frames with HTTP range requests instead of five 20 GB archives.</li>
+              <li><b>A car frame with the true size.</b> We turn the hull so x points forward, y left and z up with the ground at zero, scale it so the body is 1.95 m wide (measured at 30–60 % of the height, so mirrors don't count), level it so both axles touch the ground, and make it left-right symmetric.</li>
+              <li class="has-fig"><div><b>Wheels.</b> Seen from the side, only the tyres touch the ground, so the two lowest stretches of the outline give the axles and a circle fit gives the tyre radius. Later we switched to detected wheels; on the Kona that moved the radius from 0.25 m to 0.33 m, the real value.</div><figure class="rail-fig"><div class="stage flat"><img width="791" height="420" loading="lazy" src="./media/s/rail_frame.webp" alt="Side outline of the sedan hull with ground line, two tyre circles, wheelbase and size"></div><figcaption>The sedan in its car frame: true size, axles and tyre radius.</figcaption></figure></li>
+              <li><b>Part labels.</b> Grounding DINO finds windows, lights, grille, wheels, plate and mirrors in every second photo; SAM turns the boxes into exact masks; we project the votes onto the hull and keep a label when at least 30 % of the votes agree, with position rules (headlights only at the front, windows only above the belt line). The LEGO-picture step uses these labels to score its candidates.</li>
+            </ol>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Checks on the 12 cars</th><th class="num">Result</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td>Hull projected back into all photos</td><td class="num">96.4 % / 1.5 %</td><td>share of the car mask covered / share spilling outside it</td></tr>
+                  <tr><td>Wheelbase ÷ length</td><td class="num">0.59</td><td>within the range of real cars</td></tr>
+                  <tr><td>Height ÷ length</td><td class="num">0.34</td><td>within the range of real cars</td></tr>
+                  <tr><td>Front/back direction</td><td class="num">12 / 12</td><td>headlights vs. tail lights decide it</td></tr>
+                  <tr><td>Kona width</td><td class="num">+9 %</td><td>a hull cannot carve concave sides</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ================= 03 STAGE 1 ================= -->
+          <section class="chapter" id="prep" aria-labelledby="h-prep">
+            <p class="chapter-label">03 · Photo clean-up</p>
+            <h2 id="h-prep">Clean photos first: windows and reflections</h2>
+            <p class="lede">Windows were the biggest source of ugly LEGO models. Seats, sky and reflections behind the glass turned into random grey and black bricks. We fix that once, here, on the photos, before any LEGO drawing happens.</p>
+
+            <div class="flow" style="--arrow-y: 42%">
+              <figure class="step"><div class="stage"><img width="628" height="571" loading="lazy" src="./media/s/prep_photo.webp" alt="The front photo of the sedan, masked: seats and reflections visible through the windscreen"></div><span class="step-n">Photo</span><span class="step-t">Glass shows the inside</span><span class="step-d">seats, sky, reflections</span></figure>
+              <figure class="step"><div class="stage"><img width="628" height="571" loading="lazy" src="./media/s/prep_mask.webp" alt="The photo with the detected windscreen highlighted in cyan"></div><span class="step-n">Find</span><span class="step-t">Window masks</span><span class="step-d">Grounding DINO boxes → SAM masks</span></figure>
+              <figure class="step"><div class="stage"><img width="628" height="571" loading="lazy" src="./media/s/prep_delight.webp" alt="The photo after the delight model: highlights and shadows evened out"></div><span class="step-n">Delight</span><span class="step-t">Reflections removed</span><span class="step-d">Hunyuan3D-2's delight model, colour matched back</span></figure>
+              <figure class="step"><div class="stage"><img width="628" height="571" loading="lazy" src="./media/s/prep_final.webp" alt="The final prepared photo with a dark painted windscreen"></div><span class="step-n">Paint</span><span class="step-t">Tinted glass</span><span class="step-d">one dark colour, RGB (28, 30, 36)</span></figure>
+            </div>
+
+            <h3>What we built in this stage</h3>
+            <p>The detectors and the delight model are pretrained. The work in this stage is in how they are used: which photos to prepare, which detections to trust, how to keep the paint colour, and in which order to do it.</p>
+
+            <h4>1 · Picking six photos around the car</h4>
+            <div class="split views-split">
+              <div class="diagram">
+                <svg viewBox="0 0 700 600" role="img" aria-label="Top view of the car with all 202 camera positions on a ring; six target directions and the six photos chosen for them">
+                <defs><marker id="vp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8aab2"/></marker></defs>
+                <circle cx="350" cy="300" r="150" fill="none" stroke="#2e3137" stroke-width="10"/>
+                <line x1="350" y1="230" x2="350" y2="128" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="305" y1="246" x2="239" y2="168" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="395" y1="246" x2="461" y2="168" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="280" y1="300" x2="178" y2="300" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="420" y1="300" x2="522" y2="300" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="305" y1="354" x2="239" y2="432" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="395" y1="354" x2="461" y2="432" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <line x1="350" y1="370" x2="350" y2="472" stroke="#fddc8b" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+                <circle cx="358.9" cy="150.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="359.2" cy="150.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="359.4" cy="150.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="360.2" cy="150.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="362.0" cy="150.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="363.6" cy="150.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="366.7" cy="150.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="370.4" cy="151.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="374.0" cy="151.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="379.6" cy="153.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="385.5" cy="154.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="390.3" cy="155.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="394.6" cy="156.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="399.1" cy="158.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="405.0" cy="160.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="410.1" cy="162.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="414.8" cy="164.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="419.7" cy="167.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="424.1" cy="169.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="429.0" cy="172.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="434.5" cy="176.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="438.4" cy="178.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="442.3" cy="181.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="446.4" cy="185.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="451.0" cy="189.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="455.3" cy="193.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="459.2" cy="197.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="462.3" cy="200.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="465.7" cy="204.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="469.3" cy="209.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="472.9" cy="214.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="476.2" cy="219.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="479.2" cy="223.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="481.9" cy="228.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="484.6" cy="233.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="487.2" cy="239.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="489.5" cy="244.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="490.4" cy="247.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="491.6" cy="250.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="492.6" cy="253.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="493.4" cy="256.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="494.6" cy="260.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="496.2" cy="266.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="497.1" cy="270.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="498.0" cy="275.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="498.7" cy="280.4" r="2.4" fill="#fddc8b"/>
+                <circle cx="499.2" cy="284.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="499.6" cy="289.0" r="2.4" fill="#fddc8b"/>
+                <circle cx="499.9" cy="293.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="500.0" cy="297.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="500.0" cy="300.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="499.9" cy="305.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="499.6" cy="310.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="499.2" cy="315.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="498.6" cy="320.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="497.9" cy="324.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="496.8" cy="330.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="495.9" cy="334.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="494.8" cy="339.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="493.4" cy="344.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="492.2" cy="347.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="490.9" cy="351.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="489.7" cy="354.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="488.0" cy="358.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="485.9" cy="363.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="484.0" cy="367.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="481.8" cy="371.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="479.4" cy="375.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="476.6" cy="380.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="473.2" cy="385.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="469.8" cy="390.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="467.1" cy="393.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="463.4" cy="398.2" r="3.2" fill="#9da1aa"/>
+                <circle cx="460.2" cy="401.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="456.3" cy="405.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="452.3" cy="409.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="448.0" cy="413.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="444.4" cy="416.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="440.3" cy="419.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="434.7" cy="423.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="430.6" cy="426.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="426.8" cy="428.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="421.8" cy="431.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="417.9" cy="433.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="412.7" cy="436.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="406.9" cy="438.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="403.0" cy="440.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="397.6" cy="442.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="393.1" cy="443.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="387.3" cy="445.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="382.0" cy="446.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="377.6" cy="447.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="372.9" cy="448.2" r="3.2" fill="#9da1aa"/>
+                <circle cx="368.0" cy="448.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="363.9" cy="449.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="357.6" cy="449.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="352.4" cy="450.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="346.6" cy="450.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="340.3" cy="449.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="335.1" cy="449.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="328.6" cy="448.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="322.7" cy="447.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="317.8" cy="446.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="313.0" cy="445.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="306.9" cy="443.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="301.7" cy="442.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="296.5" cy="440.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="290.9" cy="437.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="285.9" cy="435.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="281.9" cy="433.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="276.6" cy="430.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="271.8" cy="428.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="267.4" cy="425.2" r="3.2" fill="#9da1aa"/>
+                <circle cx="263.3" cy="422.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="259.3" cy="419.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="255.0" cy="416.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="251.4" cy="413.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="247.9" cy="409.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="245.4" cy="407.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="243.2" cy="405.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="240.1" cy="402.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="237.5" cy="399.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="234.4" cy="395.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="230.4" cy="390.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="227.3" cy="386.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="224.3" cy="381.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="221.6" cy="377.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="218.9" cy="373.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="216.8" cy="369.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="214.1" cy="363.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="211.8" cy="358.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="210.3" cy="354.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="208.8" cy="350.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="207.2" cy="345.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="206.0" cy="341.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="204.6" cy="336.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="203.3" cy="331.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="202.4" cy="326.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="201.5" cy="320.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="200.8" cy="315.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="200.4" cy="311.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="200.1" cy="306.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="200.0" cy="301.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="200.0" cy="297.6" r="2.4" fill="#4a4e56"/>
+                <circle cx="200.1" cy="293.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="200.4" cy="289.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="200.8" cy="284.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="201.2" cy="281.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="201.9" cy="276.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="202.8" cy="271.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="203.7" cy="267.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="205.0" cy="261.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="206.2" cy="257.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="207.6" cy="252.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="209.5" cy="247.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="211.2" cy="243.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="213.1" cy="238.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="215.1" cy="234.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="216.5" cy="231.7" r="3.2" fill="#9da1aa"/>
+                <circle cx="218.1" cy="228.7" r="2.4" fill="#4a4e56"/>
+                <circle cx="220.1" cy="225.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="222.8" cy="220.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="224.8" cy="217.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="227.4" cy="213.5" r="2.4" fill="#4a4e56"/>
+                <circle cx="229.9" cy="210.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="232.1" cy="207.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="235.1" cy="203.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="238.0" cy="200.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="239.2" cy="198.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="240.7" cy="197.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="243.6" cy="194.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="246.6" cy="191.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="250.4" cy="187.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="254.6" cy="184.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="259.3" cy="180.5" r="3.2" fill="#9da1aa"/>
+                <circle cx="264.2" cy="177.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="267.2" cy="174.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="270.3" cy="172.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="275.9" cy="169.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="279.1" cy="167.8" r="2.4" fill="#4a4e56"/>
+                <circle cx="283.8" cy="165.4" r="3.2" fill="#9da1aa"/>
+                <circle cx="289.2" cy="162.9" r="2.4" fill="#4a4e56"/>
+                <circle cx="294.5" cy="160.6" r="3.2" fill="#9da1aa"/>
+                <circle cx="298.9" cy="159.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="304.9" cy="156.9" r="3.2" fill="#9da1aa"/>
+                <circle cx="310.9" cy="155.2" r="2.4" fill="#4a4e56"/>
+                <circle cx="315.2" cy="154.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="319.8" cy="153.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="325.2" cy="152.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="329.9" cy="151.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="334.6" cy="150.8" r="3.2" fill="#9da1aa"/>
+                <circle cx="339.3" cy="150.4" r="2.4" fill="#4a4e56"/>
+                <circle cx="343.2" cy="150.2" r="3.2" fill="#9da1aa"/>
+                <circle cx="345.8" cy="150.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="348.2" cy="150.0" r="3.2" fill="#9da1aa"/>
+                <circle cx="351.0" cy="150.0" r="2.4" fill="#4a4e56"/>
+                <circle cx="354.4" cy="150.1" r="3.2" fill="#9da1aa"/>
+                <circle cx="356.5" cy="150.1" r="2.4" fill="#4a4e56"/>
+                <circle cx="358.4" cy="150.2" r="3.2" fill="#9da1aa"/>
+                <circle cx="358.9" cy="150.3" r="2.4" fill="#4a4e56"/>
+                <circle cx="359.2" cy="150.3" r="3.2" fill="#9da1aa"/>
+                <circle cx="358.9" cy="150.3" r="2.4" fill="#4a4e56"/>
+                <rect x="323" y="242" width="54" height="116" rx="18" fill="#e9e9ea"/>
+                <rect x="330" y="270" width="40" height="20" rx="5" fill="#2a2d33"/><rect x="332" y="326" width="36" height="14" rx="4" fill="#2a2d33"/>
+                <path d="M350 236 V208" stroke="#a8aab2" stroke-width="1.5" marker-end="url(#vp)"/><text x="358" y="220" font-size="11" fill="#a8aab2">x · front</text>
+                <line x1="348" y1="150" x2="350" y2="70" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="285" y="10" width="130" height="134" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_front0.webp" x="291" y="16" width="118" height="108"/>
+                <text x="350" y="138" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">front <tspan fill="#28d0e8" font-weight="600">0°</tspan></text>
+                <circle cx="348.2" cy="150.0" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                <line x1="250" y1="188" x2="150" y2="108" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="85" y="66" width="130" height="98" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_front.webp" x="91" y="72" width="118" height="72"/>
+                <text x="150" y="158" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">front 3/4 <tspan fill="#28d0e8" font-weight="600">+42°</tspan></text>
+                <circle cx="250.4" cy="187.8" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                <line x1="200" y1="301" x2="78" y2="300" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="13" y="270" width="130" height="75" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_left.webp" x="19" y="276" width="118" height="49"/>
+                <text x="78" y="338" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">left <tspan fill="#28d0e8" font-weight="600">+91°</tspan></text>
+                <circle cx="200.0" cy="301.3" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                <line x1="448" y1="414" x2="565" y2="508" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="500" y="468" width="130" height="95" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_rear.webp" x="506" y="474" width="118" height="69"/>
+                <text x="565" y="556" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">rear 3/4 <tspan fill="#28d0e8" font-weight="600">−139°</tspan></text>
+                <circle cx="448.0" cy="413.5" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                <line x1="352" y1="450" x2="350" y2="548" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="285" y="492" width="130" height="125" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_rear0.webp" x="291" y="498" width="118" height="99"/>
+                <text x="350" y="612" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">rear <tspan fill="#28d0e8" font-weight="600">−179°</tspan></text>
+                <circle cx="352.4" cy="450.0" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                <line x1="500" y1="301" x2="622" y2="300" stroke="#28d0e8" stroke-opacity="0.6"/>
+                <rect x="557" y="270" width="130" height="75" rx="10" fill="#17181b" stroke="#28d0e8" stroke-opacity="0.55"/>
+                <image href="./media/s/view_right.webp" x="563" y="276" width="118" height="49"/>
+                <text x="622" y="338" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">right <tspan fill="#28d0e8" font-weight="600">−90°</tspan></text>
+                <circle cx="500.0" cy="300.8" r="6.5" fill="#28d0e8" stroke="#0c0c0d" stroke-width="2"/>
+                </svg>
+                <p class="d-cap">Top view of the white sedan, front up. Every dot is one of the 202 video frames, placed at its camera's azimuth in the car frame from the reconstruction. Bright dots have part labels (the detector ran on every second frame), sand dots cut the car at the image edge. Dashed rays are the target directions; cyan dots are the frames chosen for them.</p>
+              </div>
+              <div>
+                <p>Later stages need the car from all sides: the shape comes from the front 3/4 view, the colours from all six. The video is just a walk around the car, so we first put every camera into the car frame from the reconstruction and read off its azimuth: 0° is straight in front, +90° the car's left, −90° its right.</p>
+                <div class="rules">
+                  <div class="rule"><span class="rn">01</span><span class="if">Six target directions</span><span class="to">→</span><span class="then">front 0°, front 3/4 ±40°, sides ±90°, rear 3/4 ±140°, rear 180°</span></div>
+                  <div class="rule"><span class="rn">02</span><span class="if">A frame without part labels</span><span class="to">→</span><span class="then">not allowed (the picture step needs them for scoring)</span></div>
+                  <div class="rule"><span class="rn">03</span><span class="if">The car touches the image edge</span><span class="to">→</span><span class="then">counts as 60° further away</span></div>
+                  <div class="rule"><span class="rn">04</span><span class="if">For each direction</span><span class="to">→</span><span class="then">the closest remaining frame wins</span></div>
+                </div>
+                <p>For the 3/4 views either side may win: here the front 3/4 came from +42° (the car's front left) and the rear 3/4 from −139°. Every chosen frame is within 2° of its target.</p>
+              </div>
+            </div>
+
+            <h4>2 · Trusting only real windows</h4>
+            <p>Grounding DINO is asked for "car window", "windshield", "side window" and "rear window" on the original photo and returns boxes; SAM turns each box into an exact mask. On car photos this goes wrong in a few typical ways, so every detection passes a set of rules before it counts as glass.</p>
+            <div class="split">
+              <div class="diagram">
+                <svg viewBox="0 0 560 270" role="img" aria-label="A car side view: two window boxes above the belt line are kept; a box over the whole upper car and a headlight strip below the belt line are dropped">
+                  <rect x="56" y="70" width="456" height="170" fill="none" stroke="#6f727b" stroke-dasharray="3 4"/>
+                  <text x="60" y="62" font-size="11" fill="#6f727b">the car's box</text>
+                  <path d="M62 202 L62 160 Q64 141 92 136 L172 128 L216 86 Q226 79 246 77 L372 77 Q392 79 406 91 L446 128 L490 138 Q506 142 506 160 L506 202 Z" fill="#e3e4e6"/>
+                  <path d="M228 90 L300 87 L300 126 L192 128 Z" fill="#2a2d33"/><path d="M308 87 L380 87 Q392 89 400 98 L426 126 L308 126 Z" fill="#2a2d33"/>
+                  <circle cx="142" cy="206" r="30" fill="#1f2125"/><circle cx="142" cy="206" r="14" fill="#9da1aa"/><circle cx="424" cy="206" r="30" fill="#1f2125"/><circle cx="424" cy="206" r="14" fill="#9da1aa"/>
+                  <rect x="474" y="150" width="30" height="16" rx="3" fill="#fff6c8"/>
+                  <line x1="40" y1="155" x2="528" y2="155" stroke="#fddc8b" stroke-width="1.5" stroke-dasharray="6 5"/>
+                  <text x="56" y="262" font-size="11" fill="#fddc8b">- - belt line: half the car's height</text>
+                  <rect x="64" y="74" width="440" height="84" fill="none" stroke="#ff8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>
+                  <text x="504" y="64" font-size="11" fill="#ff8a8a" text-anchor="end">✗ box over half the car</text>
+                  <rect x="186" y="82" width="120" height="50" fill="#28d0e8" fill-opacity="0.18" stroke="#28d0e8" stroke-width="2"/>
+                  <rect x="304" y="82" width="126" height="48" fill="#28d0e8" fill-opacity="0.18" stroke="#28d0e8" stroke-width="2"/>
+                  <text x="240" y="148" font-size="11.5" fill="#28d0e8" font-weight="700">✓ windows kept</text>
+                  <rect x="468" y="144" width="42" height="28" fill="none" stroke="#ff8a8a" stroke-width="1.5"/>
+                  <text x="504" y="262" font-size="11" fill="#ff8a8a" text-anchor="end">✗ headlight: centre below the belt line</text>
+                  <path d="M489 173 L470 248" stroke="#ff8a8a" stroke-width="1"/>
+                </svg>
+                <p class="d-cap">Schematic of the three typical cases. Glass is always in the upper half of the car; a box that covers most of the car is the detector naming the whole car "window".</p>
+              </div>
+              <div class="rules">
+                <div class="rule"><span class="rn">01</span><span class="if">Box score below 0.3</span><span class="to">→</span><span class="then">ignored</span></div>
+                <div class="rule"><span class="rn">02</span><span class="if">Box larger than half of the car's bounding box</span><span class="to">→</span><span class="then">dropped: the whole car (or its top half) taken for a window</span></div>
+                <div class="rule"><span class="rn">03</span><span class="if">SAM's mask reaches outside its own box or the car</span><span class="to">→</span><span class="then">cut back: SAM likes to run on over the roof</span></div>
+                <div class="rule"><span class="rn">04</span><span class="if">Mask larger than 25 % of the car</span><span class="to">→</span><span class="then">dropped</span></div>
+                <div class="rule"><span class="rn">05</span><span class="if">Mask centre in the lower half of the car</span><span class="to">→</span><span class="then">dropped: a headlight's clear strip, not glass</span></div>
+                <div class="rule"><span class="rn">06</span><span class="if">All kept masks together</span><span class="to">→</span><span class="then">gaps closed, holes filled, grown by 2 px: no thin slits of seat between window and pillar</span></div>
+              </div>
+            </div>
+
+            <h4>3 · Keeping the paint colour after delight</h4>
+            <p>The delight model works on a 512 × 512 crop and gives the shading back flat, but it also shifts the whole car's colour and brightness. A paint colour that drifts here drifts into every LEGO brick later. So after delight we put the photo's colour statistics back, channel by channel, inside the car mask only. Shown on the cyan Kona, where the shift is easy to see:</p>
+            <div class="flow" style="--arrow-y: 38%">
+              <figure class="step"><div class="stage"><span class="lbl"><span class="swatch" style="background: rgb(57,137,167)"></span>57 · 137 · 167</span><img width="520" height="309" loading="lazy" src="./media/s/kona34_photo.webp" alt="Photo of the cyan Kona with reflections"></div><span class="step-n">Photo</span><span class="step-t">Real paint, with reflections</span><span class="step-d">mean body colour shown on the label</span></figure>
+              <figure class="step"><div class="stage"><span class="lbl sd"><span class="swatch" style="background: rgb(45,113,143)"></span>45 · 113 · 143</span><img width="520" height="309" loading="lazy" src="./media/s/kona34_raw.webp" alt="Raw delight output: flat but darker"></div><span class="step-n">Delight, raw</span><span class="step-t">Flat, but darker</span><span class="step-d">the cyan has gone dull</span></figure>
+              <figure class="step"><div class="stage"><span class="lbl cy"><span class="swatch" style="background: rgb(61,140,172)"></span>61 · 140 · 172</span><img width="520" height="309" loading="lazy" src="./media/s/kona34_matched.webp" alt="Delight output after colour matching"></div><span class="step-n">Matched</span><span class="step-t">Flat, with the real colour</span><span class="step-d">mean and spread copied from the photo</span></figure>
+            </div>
+            <div class="code">
+              <div class="code-h">Colour matching after delight</div>
+<pre><span class="k">for</span> c <span class="k">in</span> (R, G, B):                         <span class="c"># inside the car mask only</span>
+    d, p = delit[car, c], photo[car, c]
+    delit[car, c] = (d - d.<span class="f">mean</span>()) * p.<span class="f">std</span>() / d.<span class="f">std</span>() + p.<span class="f">mean</span>()
+<span class="c"># the shading stays flat (delight's work), the overall colour is the photo's again</span></pre>
+            </div>
+
+            <h4>4 · The order of the steps</h4>
+            <p>Our first version painted the windows dark and then ran delight on the painted photo. The delight model treats the dark area like any other surface and "corrects" it. Reversing the order fixed it: find the windows on the original photo, delight, then paint last. We re-ran both orders on the Kona's front view to show the difference:</p>
+            <div class="order">
+              <div class="order-row bad">
+                <span class="order-tag">✗ paint first</span>
+                <div class="flow tight" style="--arrow-y: 40%">
+                  <figure class="step"><div class="stage"><img width="520" height="444" loading="lazy" src="./media/s/kona_photo.webp" alt="Front photo of the Kona"></div><span class="step-t">Photo</span></figure>
+                  <figure class="step"><div class="stage"><img width="520" height="444" loading="lazy" src="./media/s/kona_painted_first.webp" alt="Windows painted dark before delight"></div><span class="step-t">Paint glass</span></figure>
+                  <figure class="step"><div class="stage"><span class="lbl sd"><span class="swatch" style="background: rgb(57,35,37)"></span>57 · 35 · 37</span><img width="520" height="444" loading="lazy" src="./media/s/kona_wrong.webp" alt="After delight the windscreen has turned red-brown"></div><span class="step-t">Delight → red-brown glass</span></figure>
+                </div>
+              </div>
+              <div class="order-row good">
+                <span class="order-tag">✓ paint last</span>
+                <div class="flow tight" style="--arrow-y: 40%">
+                  <figure class="step"><div class="stage"><img width="520" height="444" loading="lazy" src="./media/s/kona_photo.webp" alt="Front photo of the Kona"></div><span class="step-t">Photo · find windows</span></figure>
+                  <figure class="step"><div class="stage"><img width="520" height="444" loading="lazy" src="./media/s/kona_delight.webp" alt="Delight on the original photo"></div><span class="step-t">Delight</span></figure>
+                  <figure class="step"><div class="stage"><span class="lbl cy"><span class="swatch" style="background: rgb(28,30,36)"></span>28 · 30 · 36</span><img width="520" height="444" loading="lazy" src="./media/s/kona_right.webp" alt="Windows painted dark after delight: clean dark glass"></div><span class="step-t">Paint glass → stays dark</span></figure>
+                </div>
+              </div>
+            </div>
+            <p class="table-note">Mean colour of the windscreen after each order. On the white sedan the shift was small; on the cyan Kona it turns the glass red-brown, and red-brown glass becomes red-brown LEGO glass.</p>
+
+            <div class="code">
+              <div class="code-h">The final order</div>
+<pre>boxes = <span class="f">grounding_dino</span>(photo, <span class="s">"car window. windshield. side window. rear window."</span>)
+glass = <span class="f">window_rules</span>(<span class="f">sam</span>(photo, boxes), car)   <span class="c"># rules 01–06 above</span>
+flat  = <span class="f">match_colour</span>(<span class="f">delight</span>(photo), photo, car)
+flat[glass] = (<span class="n">28</span>, <span class="n">30</span>, <span class="n">36</span>)                     <span class="c"># paint LAST</span></pre>
+            </div>
+
+            <h3>Experiment: with and without photo preparation</h3>
+            <p>To see what this stage changes, we run the white sedan through the whole pipeline twice: once from the photos as they are, once from the prepared photos. Everything after the photo clean-up is identical (route 3, onion growth + fusing). Each row is one stage of the same run, front 3/4 view.</p>
+            <div class="ladder">
+              <div class="ladder-head"><span></span><span class="sd">Without preparation</span><span class="cy">With preparation</span></div>
+              <div class="ladder-row">
+                <div class="ladder-h"><span class="step-n">Start</span><b>Photo into SDXL</b><small>what SDXL starts from</small></div>
+                <a class="stage" data-enlarge href="./media/s/start_old_front.webp"><img width="760" height="469" loading="lazy" src="./media/s/start_old_front.webp" alt="Front three-quarter photo without preparation: reflections on the windscreen"></a>
+                <a class="stage" data-enlarge href="./media/s/start_prep_front.webp"><img width="760" height="469" loading="lazy" src="./media/s/start_prep_front.webp" alt="Prepared photo: dark windows, even paint"></a>
+              </div>
+              <div class="ladder-row pinned">
+                <div class="ladder-h"><span class="step-n">Picture</span><b>LEGO-style picture</b><small>the drawing everything copies; numbers explained below</small></div>
+                <div class="stage"><div class="pins"><img width="760" height="466" loading="lazy" src="./media/s/ref_old_front.webp" alt="LEGO picture without preparation: clear glass with seats, a black smear on the bonnet, a crumpled headlight, spikes along the sill"><span class="pin" style="left: 43%; top: 27%">1</span><span class="pin" style="left: 17%; top: 55%">2</span><span class="pin" style="left: 70%; top: 47%">3</span></div></div>
+                <div class="stage"><div class="pins"><img width="760" height="466" loading="lazy" src="./media/s/ref_prep_front.webp" alt="LEGO picture with preparation: dark glass, a clean bonnet and grille, studs along the side"><span class="pin" style="left: 44%; top: 25%">1</span><span class="pin" style="left: 22%; top: 58%">2</span><span class="pin" style="left: 76%; top: 57%">3</span></div></div>
+              </div>
+              <div class="ladder-row">
+                <div class="ladder-h"><span class="step-n">Shape</span><b>3D shape</b><small>route 3</small></div>
+                <a class="stage" data-enlarge href="./media/r/shape_r3_old.webp"><img width="930" height="688" loading="lazy" src="./media/r/shape_r3_old.webp" alt="Shape from the unprepared picture: lumpy front, mirror and cabin details"></a>
+                <a class="stage" data-enlarge href="./media/r/shape_r3.webp"><img width="958" height="691" loading="lazy" src="./media/r/shape_r3.webp" alt="Shape from the prepared picture: closed cabin, clean front"></a>
+              </div>
+              <div class="ladder-row">
+                <div class="ladder-h"><span class="step-n">LEGO</span><b>LEGO model</b><small>onion growth + fusing</small></div>
+                <a class="stage" data-enlarge href="./media/r/cfg_old_r3_raw.webp"><img width="963" height="699" loading="lazy" src="./media/r/cfg_old_r3_raw.webp" alt="LEGO model without preparation"></a>
+                <a class="stage" data-enlarge href="./media/r/cfg_prep_r3_raw.webp"><img width="986" height="701" loading="lazy" src="./media/r/cfg_prep_r3_raw.webp" alt="LEGO model with preparation"></a>
+              </div>
+            </div>
+            <h4>What changed in the picture, and what it did downstream</h4>
+            <p>The 3D step builds exactly what the picture shows, and the builder builds exactly what the 3D step made. So every difference in the LEGO-style picture travels down the pipeline. The numbers match the pins above.</p>
+            <div class="chain">
+              <div class="chain-head"><span></span><span>In the picture</span><span>→ in the 3D shape</span><span>→ in the LEGO model</span></div>
+              <div class="chain-row">
+                <span class="pin static">1</span>
+                <div><b>Windows</b><p><em class="was">Clear LEGO glass with the seats, red interior and thin frames behind it.</em><em class="now">One flat dark surface, as painted during the clean-up.</em></p></div>
+                <div><p><em class="was">The cabin is modelled from the inside: window frames, pillars, a dent where the windscreen is.</em><em class="now">Closed, flat window surfaces from bonnet to roof.</em></p></div>
+                <div><p><em class="was">The glass area falls apart into scattered pieces with holes; the interior shows through.</em><em class="now">Continuous dark glass across the windscreen and the side windows.</em></p></div>
+              </div>
+              <div class="chain-row">
+                <span class="pin static">2</span>
+                <div><b>Bonnet and headlights</b><p><em class="was">A black smear across the bonnet below the windscreen's reflections; the headlight is drawn crumpled.</em><em class="now">A clean white bonnet, a crisp grille and round lamps.</em></p></div>
+                <div><p><em class="was">A lumpy nose, a round lamp stuck on the bumper, a loose fragment under it.</em><em class="now">A clean front with grille slots.</em></p></div>
+                <div><p><em class="was">Tan patches around the crumpled headlight and the front wheel arch.</em><em class="now">A white nose with a dark grille.</em></p></div>
+              </div>
+              <div class="chain-row">
+                <span class="pin static">3</span>
+                <div><b>Sides</b><p><em class="was">A row of spikes along the sill and a large grey mirror.</em><em class="now">A row of round studs along the side, no mirror.</em></p></div>
+                <div><p><em class="was">A spiky sill and a mirror block on the door.</em><em class="now">A studded sill line, smooth doors.</em></p></div>
+                <div><p><em class="was">The mirror sticks out as an extra block beside the windscreen.</em><em class="now">Smooth sides.</em></p></div>
+              </div>
+              <div class="chain-legend"><span class="was">without preparation</span><span class="now">with preparation</span></div>
+            </div>
+
+            <div class="deltas">
+              <div class="delta"><span class="dv">41 → <em>52 %</em></span><p>Route 3: volume from library parts (190 → 251 parts)</p></div>
+              <div class="delta"><span class="dv">5 → <em>1</em></span><p>Route 3: separate pieces in the LEGO model</p></div>
+              <div class="delta"><span class="dv">20 → <em>42 %</em></span><p>Route 2: volume from library parts (119 → 184 parts)</p></div>
+            </div>
+          </section>
+
+          <!-- ================= 04 STAGE 2 ================= -->
+          <section class="chapter" id="refs" aria-labelledby="h-refs">
+            <p class="chapter-label">04 · LEGO-style pictures</p>
+            <h2 id="h-refs">Redrawing the car as a LEGO set</h2>
+            <p class="lede">This is where the LEGO look comes from. Each prepared photo is redrawn as "this car, as a LEGO set". The outline must stay exactly the real car's; only the surface should change.</p>
+
+            <div class="diagram">
+              <div class="chart">
+                <div class="stack">
+                  <div class="node in"><b>Prepared photo</b><small>from the clean-up; gives the colours and details</small></div>
+                  <div class="node in"><b>Depth map of the hull</b><small>rendered from the reconstructed hull for the same camera; fixes the outline</small></div>
+                </div>
+                <span class="arr" aria-hidden="true">→</span>
+                <div class="node model"><b>SDXL img2img</b><small>with a depth ControlNet and a LEGO LoRA (LeLo, weight 0.9); strength 0.8, 30 steps</small></div>
+                <span class="arr" aria-hidden="true">→</span>
+                <div class="node model"><b>4 candidates</b><small>the same input with 4 random seeds</small></div>
+                <span class="arr" aria-hidden="true">→</span>
+                <div class="node model"><b>Score each candidate</b><small>off-colour patches + (1 − outline IoU with the hull) + distance to the paint colour; lower is better</small></div>
+                <span class="arr" aria-hidden="true">→</span>
+                <div class="node out"><b>Keep the best</b><small>one picture per direction, 6 per car</small></div>
+              </div>
+            </div>
+
+            <h3>Why we score the seeds</h3>
+            <p>The same input gives very different pictures from seed to seed: some keep the car clean, some invent grey patches where reflections used to be, some drift off the outline. Rather than hand-pick, we score them. Off-colour patches are measured after a morphological opening, so that the thin dark seams between bricks do not count as patches. Here are the four candidates for the front view of the sedan:</p>
+
+            <div class="pick">
+              <figure class="cand win"><div class="stage"><span class="lbl cy">chosen</span><img width="600" height="549" loading="lazy" src="./media/s/cand_2.webp" alt="Candidate seed 2: clean white car"></div><figcaption><span class="cand-h">Seed 2 <em>score 0.024</em></span><span class="meter"><span>patches</span><i style="--v: 0%"></i><span>0.000</span></span><span class="meter"><span>1 − IoU</span><i style="--v: 42%"></i><span>0.025</span></span></figcaption></figure>
+              <figure class="cand"><div class="stage"><img width="600" height="548" loading="lazy" src="./media/s/cand_1.webp" alt="Candidate seed 1"></div><figcaption><span class="cand-h">Seed 1 <em>0.044</em></span><span class="meter"><span>patches</span><i style="--v: 10%"></i><span>0.016</span></span><span class="meter"><span>1 − IoU</span><i style="--v: 47%"></i><span>0.028</span></span></figcaption></figure>
+              <figure class="cand"><div class="stage"><img width="600" height="546" loading="lazy" src="./media/s/cand_0.webp" alt="Candidate seed 0"></div><figcaption><span class="cand-h">Seed 0 <em>0.112</em></span><span class="meter"><span>patches</span><i style="--v: 43%"></i><span>0.069</span></span><span class="meter"><span>1 − IoU</span><i style="--v: 100%"></i><span>0.059</span></span></figcaption></figure>
+              <figure class="cand"><div class="stage"><img width="600" height="544" loading="lazy" src="./media/s/cand_3.webp" alt="Candidate seed 3: grey patches on the body"></div><figcaption><span class="cand-h">Seed 3 <em>0.178</em></span><span class="meter"><span>patches</span><i style="--v: 100%"></i><span>0.161</span></span><span class="meter"><span>1 − IoU</span><i style="--v: 32%"></i><span>0.019</span></span></figcaption></figure>
+            </div>
+            <p class="table-note">Lower is better. The score also includes a paint-colour term (colour distance 2.9–4.6 for these four, so it did not decide this view).</p>
+
+            <h3>Six directions, one car</h3>
+            <p>The same is done for six photos around the car. The 3D step uses the front 3/4 picture for the shape; the painting step uses all six as colour references.</p>
+            <div class="mosaic">
+              <a class="stage" data-enlarge href="./media/s/ref6_front.webp"><span class="lbl cy">front 3/4 → shape</span><img width="600" height="361" loading="lazy" src="./media/s/ref6_front.webp" alt="LEGO-style picture, front three-quarter view"></a>
+              <div class="side">
+                <a class="stage" data-enlarge href="./media/s/ref6_right.webp"><span class="lbl">right</span><img width="600" height="254" loading="lazy" src="./media/s/ref6_right.webp" alt="LEGO-style picture, right side"></a>
+                <a class="stage" data-enlarge href="./media/s/ref6_left.webp"><span class="lbl">left</span><img width="600" height="255" loading="lazy" src="./media/s/ref6_left.webp" alt="LEGO-style picture, left side"></a>
+              </div>
+            </div>
+            <div class="pair three">
+              <a class="stage" data-enlarge href="./media/s/ref6_front0.webp"><span class="lbl">front</span><img width="600" height="549" loading="lazy" src="./media/s/ref6_front0.webp" alt="LEGO-style picture, front"></a>
+              <a class="stage" data-enlarge href="./media/s/ref6_rear.webp"><span class="lbl">rear 3/4</span><img width="600" height="354" loading="lazy" src="./media/s/ref6_rear.webp" alt="LEGO-style picture, rear three-quarter view"></a>
+              <a class="stage" data-enlarge href="./media/s/ref6_rear0.webp"><span class="lbl">rear</span><img width="600" height="503" loading="lazy" src="./media/s/ref6_rear0.webp" alt="LEGO-style picture, rear"></a>
+            </div>
+
+          </section>
+
+          <!-- ================= 05 STAGE 3 ================= -->
+          <section class="chapter" id="shape" aria-labelledby="h-shape">
+            <p class="chapter-label">05 · 3D shape · route 2</p>
+            <h2 id="h-shape">From one picture to a LEGO-style 3D shape</h2>
+            <p class="lede">Hunyuan3D-2 lifts the front 3/4 LEGO picture into a closed 3D mesh with LEGO relief: panels, studs, separate wheels. Our job is to put that mesh back into the real car's frame and size.</p>
+
+            <div class="flow" style="--arrow-y: 42%">
+              <figure class="step"><div class="stage"><img width="600" height="361" loading="lazy" src="./media/s/ref6_front.webp" alt="The front three-quarter LEGO-style picture"></div><span class="step-n">In</span><span class="step-t">One LEGO picture</span><span class="step-d">from the LEGO-picture step</span></figure>
+              <figure class="step"><div class="stage"><img width="995" height="721" loading="lazy" src="./media/r/shape_r2.webp" alt="The grey Hunyuan3D-2 shape with panels, studs and wheels"></div><span class="step-n">Hunyuan3D-2</span><span class="step-t">LEGO-style mesh</span><span class="step-d">50 steps, octree resolution 380</span></figure>
+              <figure class="step"><div class="stage"><img width="942" height="663" loading="lazy" src="./media/r/hull_grey.webp" alt="The smooth photo hull of the same car"></div><span class="step-n">Align</span><span class="step-t">Back to the real car</span><span class="step-d">turned, sized and checked against the hull</span></figure>
+            </div>
+
+            <ol class="rail">
+              <li class="has-fig"><div><b>Turn it the right way.</b> Hunyuan builds in its own frame: y up instead of z, an arbitrary heading. We rotate it so the long axis lies along x, scale it to the hull's length, and decide front vs. back from the roof line (the cabin sits behind the middle).</div><figure class="rail-fig"><div class="stage"><img width="631" height="880" loading="lazy" src="./media/r/shape_r2_raw.webp" alt="The Hunyuan3D-2 shape as generated, lying on its side"></div><figcaption>As generated: y up, any heading. This one also had to be turned 180°.</figcaption></figure></li>
+              <li class="has-fig"><div><b>Check it against the photos.</b> The silhouette IoU with the photo hull is 0.87 for the sedan. A low value means the picture was drawn badly, and the car can be regenerated before any building starts.</div><figure class="rail-fig"><div class="stage flat"><img width="1136" height="271" loading="lazy" src="./media/s/rail_sil.webp" alt="Side and top outlines: photo hull filled in sand, Hunyuan shape outlined in cyan"></div><figcaption>Photo hull (sand) against the shape (cyan) from the side and the top.</figcaption></figure></li>
+              <li><b>Two copies.</b> One reduced to 40k faces for colouring, one at full resolution for building.</li>
+            </ol>
+
+          </section>
+
+          <!-- ================= 06 CONTROLNET ================= -->
+          <section class="chapter" id="controlnet" aria-labelledby="h-controlnet">
+            <p class="chapter-label">06 · 3D shape · route 3</p>
+            <h2 id="h-controlnet">Lattice ControlNet: teaching Hunyuan3D-2 the LEGO grid</h2>
+            <p class="lede">Our main trained contribution: a ControlNet-style branch on Hunyuan3D-2's shape transformer, trained on the library's LEGO cars, meant to make generated cars land on the stud × stud × plate lattice.</p>
+
+            <h3>First, a check: can the model even represent LEGO shapes?</h3>
+            <p>Before spending GPU days, we asked where the problem lives. We encoded real LEGO cars with Hunyuan's VAE and decoded them again. If the reconstruction loses the grid, no amount of generator training can help.</p>
+            <div class="flow" style="--arrow-y: 40%">
+              <figure class="step"><div class="stage"><img width="512" height="512" loading="lazy" src="./media/r/vae_input.webp" alt="Render of a library LEGO car"></div><span class="step-n">Library car</span><span class="step-t">A real LEGO model</span><span class="step-d">rendered from its parts</span></figure>
+              <figure class="step"><div class="stage"><img width="1102" height="595" loading="lazy" src="./media/r/vae_solid.webp" alt="The LEGO car as a solid, grey"></div><span class="step-n">Target</span><span class="step-t">LEGO solid</span><span class="step-d">every surface on the grid</span></figure>
+              <figure class="step"><div class="stage"><span class="lbl cy">IoU 0.95</span><img width="1101" height="592" loading="lazy" src="./media/r/vae_vae.webp" alt="VAE reconstruction of the solid, nearly identical"></div><span class="step-n">Encode → decode</span><span class="step-t">VAE keeps the grid</span><span class="step-d">chamfer 0.8 LDU</span></figure>
+              <figure class="step"><div class="stage"><span class="lbl sd">IoU 0.53</span><img width="1106" height="606" loading="lazy" src="./media/r/vae_gen.webp" alt="Plain Hunyuan3D-2 generation from the render: smooth, off the grid"></div><span class="step-n">Generate</span><span class="step-t">Hunyuan does not</span><span class="step-d">smooth, off the grid</span></figure>
+            </div>
+            <p>Over the validation cars the VAE keeps cell IoU 0.93 with 71 % of horizontal faces on plate levels; Hunyuan's own generations reach 0.54 and 42 %. The latent space can hold LEGO shapes, the generator just does not produce them. So we froze the VAE and trained on the generator side.</p>
+
+            <h3>The branch</h3>
+            <div class="diagram">
+              <svg viewBox="0 0 820 330" role="img" aria-label="Architecture: lattice tokens enter trainable copies of the first six DiT blocks; each copy adds its output to the frozen block through a zero-initialised linear layer; the frozen 16-block DiT takes the noisy latent and DINOv2 image tokens">
+                <g font-size="12">
+                  <rect x="8" y="78" width="140" height="52" rx="10" fill="#17181b" stroke="#fddc8b" stroke-dasharray="4 4"/>
+                  <text x="18" y="99" fill="#fff" font-weight="700">lattice tokens</text>
+                  <text x="18" y="117" fill="#a8aab2" font-size="11">2×2×2 cells per token</text>
+                  <rect x="8" y="186" width="140" height="52" rx="10" fill="#17181b" stroke="#fddc8b" stroke-dasharray="4 4"/>
+                  <text x="18" y="207" fill="#fff" font-weight="700">noisy shape latent</text>
+                  <text x="18" y="225" fill="#a8aab2" font-size="11">3,072 tokens, no grid order</text>
+                  <rect x="8" y="262" width="140" height="52" rx="10" fill="#17181b" stroke="#fddc8b" stroke-dasharray="4 4"/>
+                  <text x="18" y="283" fill="#fff" font-weight="700">image tokens</text>
+                  <text x="18" y="301" fill="#a8aab2" font-size="11">DINOv2 of the picture</text>
+                </g>
+                <path d="M148 104 H176" stroke="#fddc8b" stroke-width="1.6" marker-end="url(#ah)"/>
+                <path d="M148 212 H176" stroke="#fddc8b" stroke-width="1.6" marker-end="url(#ah)"/>
+                <path d="M148 288 H420 V246" stroke="#fddc8b" stroke-width="1.2" stroke-dasharray="3 4" marker-end="url(#ah)" fill="none"/>
+                <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fddc8b"/></marker>
+                  <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28d0e8"/></marker></defs>
+                <g id="frozen">
+                  <rect x="180" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="216" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="252" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="288" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="324" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="360" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/>
+                  <rect x="396" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="432" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="468" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="504" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="540" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="576" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/>
+                  <rect x="612" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="648" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="684" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/><rect x="720" y="190" width="28" height="46" rx="5" fill="#2a2c31" stroke="#4a4d55"/>
+                </g>
+                <text x="180" y="262" font-size="12" fill="#a8aab2">Hunyuan3D-2 shape DiT · 16 double-stream blocks · frozen</text>
+                <g fill="#28d0e8" fill-opacity="0.22" stroke="#28d0e8">
+                  <rect x="180" y="82" width="28" height="46" rx="5"/><rect x="216" y="82" width="28" height="46" rx="5"/><rect x="252" y="82" width="28" height="46" rx="5"/><rect x="288" y="82" width="28" height="46" rx="5"/><rect x="324" y="82" width="28" height="46" rx="5"/><rect x="360" y="82" width="28" height="46" rx="5"/>
+                </g>
+                <text x="180" y="70" font-size="12" fill="#28d0e8" font-weight="700">trainable copies of blocks 1–6 (ours)</text>
+                <g stroke="#28d0e8" stroke-width="1.4">
+                  <path d="M194 128 V150"/><path d="M230 128 V150"/><path d="M266 128 V150"/><path d="M302 128 V150"/><path d="M338 128 V150"/><path d="M374 128 V150"/>
+                  <path d="M194 164 V188" marker-end="url(#ac)"/><path d="M230 164 V188" marker-end="url(#ac)"/><path d="M266 164 V188" marker-end="url(#ac)"/><path d="M302 164 V188" marker-end="url(#ac)"/><path d="M338 164 V188" marker-end="url(#ac)"/><path d="M374 164 V188" marker-end="url(#ac)"/>
+                </g>
+                <g fill="#0c0c0d" stroke="#28d0e8"><rect x="187" y="150" width="14" height="14" rx="3"/><rect x="223" y="150" width="14" height="14" rx="3"/><rect x="259" y="150" width="14" height="14" rx="3"/><rect x="295" y="150" width="14" height="14" rx="3"/><rect x="331" y="150" width="14" height="14" rx="3"/><rect x="367" y="150" width="14" height="14" rx="3"/></g>
+                <g font-size="9" fill="#28d0e8" text-anchor="middle"><text x="194" y="160">0</text><text x="230" y="160">0</text><text x="266" y="160">0</text><text x="302" y="160">0</text><text x="338" y="160">0</text><text x="374" y="160">0</text></g>
+                <text x="402" y="150" font-size="12" fill="#d3d4d9">zero-initialised linear layers: at step 0</text>
+                <text x="402" y="166" font-size="12" fill="#d3d4d9">the model is exactly Hunyuan3D-2</text>
+                <path d="M750 213 H800" stroke="#fddc8b" stroke-width="1.6" marker-end="url(#ah)"/>
+                <text x="700" y="290" font-size="12" fill="#a8aab2" text-anchor="middle">→ VAE decoder → mesh</text>
+              </svg>
+              <p class="d-cap">ControlNet adds features pixel by pixel. That does not carry over: Hunyuan's latent is an unordered set of tokens with no grid. So the lattice enters through attention, as extra tokens: one per 2 × 2 × 2 lattice cells, holding the eight cell occupancies plus a Fourier encoding of where the cells are.</p>
+            </div>
+
+            <ol class="rail">
+              <li><b>Training data from the library.</b> Of the 3,832 library cars we kept plausible ones (length ÷ width 1.2–4, at least 4 wheels, at least 30 parts). For each car and 4 headings: the solid, its VAE latent, the lattice cell shares, and renders of the real parts as the input picture. The data builds ran on a local 24-core desktop (about 5× faster than the server) and went up with rsync.</li>
+              <li><b>A bug we had to find.</b> The first run used renders from random azimuths and learned nothing; we stopped it at step 1,060. Hunyuan3D-2 is view-centric: it builds the car as the picture shows it, with the heading snapped to the nearest 90°. Our target was in a different heading than the one Hunyuan would build. We rebuilt the data so that each heading's renders come from the azimuths that make Hunyuan build the car in that heading.</li>
+              <li><b>Training.</b> Hunyuan's own flow-matching objective, image tokens plus perturbed lattice tokens, each dropped 10 % of the time for classifier-free guidance. Only the branch trains (AdamW, bf16, gradient checkpointing through the frozen DiT, EMA). 5,000 steps on a rented RTX A6000; when our network blocked the SSH port we tunnelled through a small relay on port 443.</li>
+              <li><b>A loss that looks at the grid.</b> Flow matching compares latents, and in latent space a surface 2–3 LDU off a plate level is a tiny error. So we fine-tuned with a second loss that reads the shape back (below).</li>
+            </ol>
+
+            <div class="code">
+              <div class="code-h">Lattice cell loss (fine-tuning)</div>
+<pre>x0   = <span class="f">clean_latent_from</span>(x_t, v_pred, t)         <span class="c"># one-step estimate of the final shape</span>
+occ  = vae.<span class="f">decode_occupancy</span>(x0, cell_points)    <span class="c"># frozen VAE, query every lattice cell</span>
+cell = occ.<span class="f">mean_per_cell</span>()                      <span class="c"># share of each stud × stud × plate cell</span>
+
+loss = <span class="f">flow_matching</span>(v_pred, v) + <span class="n">0.2</span> * <span class="f">cell_loss</span>(cell, lego_cell_shares)
+<span class="c"># weight 1.0 drowned the flow loss; 0.2 kept training stable</span></pre>
+            </div>
+
+            <div class="pair">
+              <figure class="shot"><div class="stage"><span class="lbl sd">Route 2 · plain Hunyuan3D-2</span><img width="995" height="721" loading="lazy" src="./media/r/shape_r2.webp" alt="Route 2 shape of the sedan"></div><figcaption>Same picture, plain Hunyuan3D-2.</figcaption></figure>
+              <figure class="shot"><div class="stage"><span class="lbl cy">Route 3 · with our branch</span><img width="958" height="691" loading="lazy" src="./media/r/shape_r3.webp" alt="Route 3 shape of the sedan"></div><figcaption>Same picture, with the trained branch: flatter faces, crisper steps.</figcaption></figure>
+              <span class="vs" aria-hidden="true">vs</span>
+            </div>
+
+            <h3>Results</h3>
+            <p>Tested on 40 library cars the branch never saw in training, each generated from the same input picture with and without the branch:</p>
+            <div class="deltas">
+              <div class="delta"><span class="dv">8.3 → <em>6.1</em> <small>LDU</small></span><p>Chamfer distance to the true LEGO car: <strong>−26 %</strong>, closer on 33 of 40 cars</p></div>
+              <div class="delta"><span class="dv">0.54 → <em>0.58</em></span><p>Cell IoU with the true LEGO car: <strong>+7 %</strong>, higher on 31 of 40 cars</p></div>
+              <div class="delta"><span class="dv">44.6 → <em>38.5</em> <small>mm</small></span><p>How far the builder must move the surface on the 12 real cars: <strong>−14 %</strong>, lower on all 12</p></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>40 validation library cars</th><th class="num">Cell IoU ↑</th><th class="num">Chamfer (LDU) ↓</th><th class="num">Faces on plate levels ↑</th></tr></thead>
+                <tbody>
+                  <tr><td>Plain Hunyuan3D-2</td><td class="num">0.537</td><td class="num">8.28</td><td class="num">0.443</td></tr>
+                  <tr class="best"><td>Our branch</td><td class="num">0.578</td><td class="num">6.13</td><td class="num">0.396</td></tr>
+                  <tr><td>Our branch, lattice tokens masked (route 3)</td><td class="num">0.575</td><td class="num">6.16</td><td class="num">0.388</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ================= 07 STAGE 4 ================= -->
+          <section class="chapter" id="colour" aria-labelledby="h-colour">
+            <p class="chapter-label">07 · Colour</p>
+            <h2 id="h-colour">Painting the shape</h2>
+            <p class="lede">The generated shape is grey. Every LEGO part in the final build takes the colour of the model around it, so the shape needs paint that matches the LEGO-style pictures.</p>
+
+            <p><strong>Painting.</strong> MV-Adapter draws six views directly on the shape's geometry, each with the matching LEGO-style picture as reference, and we bake them onto the vertices. Because the views are drawn on the model itself, colours line up with the geometry. (Projecting our own pictures instead left streaks at the edges, because Hunyuan's shape is a few centimetres off the photo hull.)</p>
+            <div class="pair four">
+              <div class="stage flat"><span class="lbl">right</span><img width="256" height="232" loading="lazy" src="./media/s/mv_right.webp" alt="MV-Adapter view: right side"></div>
+              <div class="stage flat"><span class="lbl">front</span><img width="256" height="232" loading="lazy" src="./media/s/mv_front.webp" alt="MV-Adapter view: front"></div>
+              <div class="stage flat"><span class="lbl">left</span><img width="256" height="232" loading="lazy" src="./media/s/mv_left.webp" alt="MV-Adapter view: left side"></div>
+              <div class="stage flat"><span class="lbl">top</span><img width="256" height="232" loading="lazy" src="./media/s/mv_top.webp" alt="MV-Adapter view: top"></div>
+            </div>
+
+            <div class="pair">
+              <figure class="shot"><a class="stage" data-enlarge href="./media/r/tex_raw.webp"><span class="lbl">front 3/4</span><img width="994" height="721" loading="lazy" src="./media/r/tex_raw.webp" alt="The painted white sedan from the front"></a><figcaption>The painted sedan from the front: white body, dark glass, grille and lights in place.</figcaption></figure>
+              <figure class="shot"><a class="stage" data-enlarge href="./media/r/tex_raw_back.webp"><span class="lbl">rear 3/4</span><img width="1053" height="705" loading="lazy" src="./media/r/tex_raw_back.webp" alt="The painted white sedan from the rear"></a><figcaption>From the rear: red tail lights, the boot lid and the far side, which no picture showed directly.</figcaption></figure>
+            </div>
+
+            <h3>Reference in, painted view out</h3>
+            <div class="mvgrid">
+              <span class="mvrow-h">Reference<small>LEGO picture</small></span><div class="stage paper"><span class="lbl">right</span><img width="256" height="226" loading="lazy" src="./media/s/mvref621_right.webp" alt="LEGO-style picture of the Kona, right"></div><div class="stage paper"><span class="lbl">front</span><img width="256" height="226" loading="lazy" src="./media/s/mvref621_front.webp" alt="LEGO-style picture of the Kona, front"></div><div class="stage paper"><span class="lbl">left</span><img width="256" height="226" loading="lazy" src="./media/s/mvref621_left.webp" alt="LEGO-style picture of the Kona, left"></div><div class="stage paper"><span class="lbl">rear</span><img width="256" height="226" loading="lazy" src="./media/s/mvref621_back.webp" alt="LEGO-style picture of the Kona, rear"></div>
+              <span class="mvrow-h cy">Drawn on the shape<small>MV-Adapter</small></span><div class="stage flat"><span class="lbl cy">right</span><img width="256" height="232" loading="lazy" src="./media/s/mv621_right.webp" alt="MV-Adapter view of the Kona drawn on its shape, right"></div><div class="stage flat"><span class="lbl cy">front</span><img width="256" height="232" loading="lazy" src="./media/s/mv621_front.webp" alt="MV-Adapter view of the Kona drawn on its shape, front"></div><div class="stage flat"><span class="lbl cy">left</span><img width="256" height="232" loading="lazy" src="./media/s/mv621_left.webp" alt="MV-Adapter view of the Kona drawn on its shape, left"></div><div class="stage flat"><span class="lbl cy">rear</span><img width="256" height="232" loading="lazy" src="./media/s/mv621_back.webp" alt="MV-Adapter view of the Kona drawn on its shape, rear"></div>
+            </div>
+
+            <h3>More painted cars</h3>
+            <div class="cars">
+              <figure class="shot"><div class="stage flip"><span class="lbl">621</span><div class="flipbox"><img width="1018" height="730" loading="lazy" src="./media/r/mv_621_front.webp" alt="Cyan Kona painted by MV-Adapter, front"><img width="1043" height="707" loading="lazy" class="back" src="./media/r/mv_621_back.webp" alt="Cyan Kona painted by MV-Adapter, rear"></div></div><figcaption><b>Cyan Kona</b><span>front · hover: rear</span></figcaption></figure>
+              <figure class="shot"><div class="stage flip"><span class="lbl">106</span><div class="flipbox"><img width="965" height="731" loading="lazy" src="./media/r/mv_106_front.webp" alt="Blue SUV painted by MV-Adapter, front"><img width="988" height="714" loading="lazy" class="back" src="./media/r/mv_106_back.webp" alt="Blue SUV painted by MV-Adapter, rear"></div></div><figcaption><b>Blue SUV</b><span>front · hover: rear</span></figcaption></figure>
+              <figure class="shot"><div class="stage flip"><span class="lbl">554</span><div class="flipbox"><img width="998" height="733" loading="lazy" src="./media/r/mv_554_front.webp" alt="Red sports coupe painted by MV-Adapter, front"><img width="1003" height="708" loading="lazy" class="back" src="./media/r/mv_554_back.webp" alt="Red sports coupe painted by MV-Adapter, rear"></div></div><figcaption><b>Red sports coupe</b><span>front · hover: rear</span></figcaption></figure>
+              <figure class="shot"><div class="stage flip"><span class="lbl">421</span><div class="flipbox"><img width="964" height="693" loading="lazy" src="./media/r/mv_421_front.webp" alt="Dark blue SUV painted by MV-Adapter, front"><img width="986" height="664" loading="lazy" class="back" src="./media/r/mv_421_back.webp" alt="Dark blue SUV painted by MV-Adapter, rear"></div></div><figcaption><b>Dark blue SUV</b><span>front · hover: rear</span></figcaption></figure>
+              <figure class="shot"><div class="stage flip"><span class="lbl">250</span><div class="flipbox"><img width="960" height="751" loading="lazy" src="./media/r/mv_250_front.webp" alt="Dark red crossover painted by MV-Adapter, front"><img width="997" height="726" loading="lazy" class="back" src="./media/r/mv_250_back.webp" alt="Dark red crossover painted by MV-Adapter, rear"></div></div><figcaption><b>Dark red crossover</b><span>front · hover: rear</span></figcaption></figure>
+              <figure class="shot"><div class="stage flip"><span class="lbl">623</span><div class="flipbox"><img width="1026" height="653" loading="lazy" src="./media/r/mv_623_front.webp" alt="Silver coupe painted by MV-Adapter, front"><img width="1036" height="608" loading="lazy" class="back" src="./media/r/mv_623_back.webp" alt="Silver coupe painted by MV-Adapter, rear"></div></div><figcaption><b>Silver coupe</b><span>front · hover: rear</span></figcaption></figure>
+            </div>
+          </section>
+
+          <!-- ================= 08 STAGE 5 ================= -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <p class="chapter-label">08 · Reverse building</p>
+            <h2 id="h-build">Reverse building: real LEGO parts for a drawn model</h2>
+            <p class="lede">So far the model only <em>looks</em> like LEGO. This stage, which we wrote from scratch, finds actual library parts on an actual stud grid that reproduce it and hold together.</p>
+
+            <h3>Step 1 · Find the grid, then snap to it</h3>
+            <p>Where do the studs go? Hunyuan drew studs and plate steps, but at no fixed scale or offset. We search for the grid that the model's own features agree with most: for every width from 8 to 18 studs, we measure how well horizontal faces, side faces and drawn studs line up with the grid lines, using circular statistics.</p>
+            <div class="split">
+              <div class="diagram">
+                <svg viewBox="0 0 520 250" role="img" aria-label="Two circles: on the grid the face positions cluster at one angle and the mean arrow is long (R = 0.92); off the grid they spread out and the arrow is short (R = 0.12)">
+                  <g transform="translate(130 120)">
+                    <circle r="82" fill="none" stroke="#3a3d44"/>
+                    <g fill="#28d0e8"><circle cx="80" cy="-8" r="5"/><circle cx="81" cy="4" r="5"/><circle cx="78" cy="-18" r="5"/><circle cx="76" cy="22" r="5"/><circle cx="82" cy="-1" r="5"/><circle cx="74" cy="-30" r="5"/><circle cx="79" cy="12" r="5"/><circle cx="-40" cy="70" r="5" fill-opacity="0.5"/></g>
+                    <path d="M0 0 L70 -2" stroke="#fddc8b" stroke-width="3.5" marker-end="url(#ah2)"/>
+                    <text y="112" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">on the grid · R = 0.92</text>
+                  </g>
+                  <g transform="translate(390 120)">
+                    <circle r="82" fill="none" stroke="#3a3d44"/>
+                    <g fill="#a8aab2"><circle cx="80" cy="-8" r="5"/><circle cx="-60" cy="55" r="5"/><circle cx="20" cy="-80" r="5"/><circle cx="-78" cy="-24" r="5"/><circle cx="50" cy="64" r="5"/><circle cx="-30" cy="-76" r="5"/><circle cx="66" cy="-46" r="5"/><circle cx="-10" cy="81" r="5"/></g>
+                    <path d="M0 0 L9 4" stroke="#fddc8b" stroke-width="3.5"/>
+                    <text y="112" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">off the grid · R = 0.12</text>
+                  </g>
+                  <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fddc8b"/></marker></defs>
+                </svg>
+                <p class="d-cap">Each face's position modulo one plate (or one stud) becomes an angle on a circle. If the faces sit on the grid they pile up at one angle and their mean has length near 1; at random they cancel out. The angle of the mean gives the grid's offset.</p>
+              </div>
+              <div class="code">
+                <div class="code-h">Finding the grid</div>
+<pre><span class="k">def</span> <span class="f">concentration</span>(pos, weight, period):
+    z = np.<span class="f">exp</span>(<span class="n">2j</span> * np.pi * pos / period)
+    m = (weight * z).<span class="f">sum</span>() / weight.<span class="f">sum</span>()
+    <span class="k">return</span> <span class="f">abs</span>(m), np.<span class="f">angle</span>(m)  <span class="c"># R, offset</span>
+
+<span class="k">for</span> W <span class="k">in</span> <span class="f">range</span>(<span class="n">8</span>, <span class="n">19</span>):              <span class="c"># studs across</span>
+    p = body_width / W                <span class="c"># stud pitch</span>
+    score[W] = (<span class="f">concentration</span>(z_flat, a, <span class="n">0.4</span>*p)[<span class="n">0</span>]
+              + <span class="f">concentration</span>(xy_side, a, p)[<span class="n">0</span>]
+              + <span class="f">concentration</span>(studs, <span class="n">1</span>, p)[<span class="n">0</span>])
+<span class="c"># final pipeline: W = 12;</span>
+<span class="c"># the angles give the grid offset</span></pre>
+              </div>
+            </div>
+            <div class="pair">
+              <figure class="shot"><div class="stage"><img width="958" height="691" loading="lazy" src="./media/r/shape_r3.webp" alt="The shape before snapping"></div><figcaption>Before: faces anywhere.</figcaption></figure>
+              <figure class="shot"><div class="stage"><span class="lbl cy">grid lines in green</span><img width="963" height="754" loading="lazy" src="./media/r/snapped_grid.webp" alt="The shape after snapping, with stud and plate lines drawn on it"></div><figcaption>After: each face moved to its nearest grid line through a smooth, left-right symmetric displacement field (Gaussian, half a stud wide), at most 0.45 of a period per round, three rounds.</figcaption></figure>
+              <span class="vs" aria-hidden="true">→</span>
+            </div>
+
+            <h3>Step 2 · Grow the model like an onion</h3>
+            <p>Our first builder scored every template part at every grid position by 3D convolution on the GPU and placed the best ones greedily. It covered a lot, but left loose pieces that nothing held. So we turned building around: the model is grown as a tree from one root plate at the bottom middle, and a part may only be added if it clicks onto a part already placed.</p>
+            <div class="flow" style="--arrow-y: 40%">
+              <figure class="step"><div class="stage"><img width="982" height="753" loading="lazy" src="./media/r/grow_step_20.webp" alt="Build at 20 percent: the floor plates and wheels"></div><span class="step-n">20 %</span><span class="step-t">Floor and wheels</span><span class="step-d">from one root plate</span></figure>
+              <figure class="step"><div class="stage"><img width="982" height="753" loading="lazy" src="./media/r/grow_step_45.webp" alt="Build at 45 percent: lower body"></div><span class="step-n">45 %</span><span class="step-t">Lower body</span><span class="step-d">each layer clicks onto the last</span></figure>
+              <figure class="step"><div class="stage"><img width="982" height="753" loading="lazy" src="./media/r/grow_step_70.webp" alt="Build at 70 percent: belt line and bonnet"></div><span class="step-n">70 %</span><span class="step-t">Belt line</span><span class="step-d">slopes and tiles on top</span></figure>
+              <figure class="step"><div class="stage"><img width="982" height="753" loading="lazy" src="./media/r/grow_step_100.webp" alt="The finished build"></div><span class="step-n">100 %</span><span class="step-t">Roof and skin</span><span class="step-d">custom skin fused on</span></figure>
+            </div>
+            <div class="split">
+              <div class="code">
+                <div class="code-h">Onion growth (sketch)</div>
+<pre>placed = {root_plate}                  <span class="c"># bottom middle</span>
+<span class="k">while</span> <span class="k">True</span>:
+    free  = <span class="f">free_studs_and_holes</span>(placed)
+    cands = <span class="f">parts_that_click_onto</span>(free)  <span class="c"># 4 turns</span>
+    layer = cp_sat.<span class="f">best_set</span>(cands,
+              gain = covered - <span class="n">2</span>*outside
+                     - part_cost,
+              no_overlap = <span class="k">True</span>,
+              mirror_pairs_as_one = <span class="k">True</span>)
+    <span class="k">if</span> <span class="k">not</span> layer: <span class="k">break</span>
+    placed |= <span class="f">merge_siblings</span>(layer)
+    <span class="c"># e.g. two 1×2 side by side → one 1×4</span>
+
+<span class="f">fuse_custom_skin</span>(placed)  <span class="c"># curved skin</span>
+<span class="f">check_collisions</span>(placed)  <span class="c"># Bullet</span></pre>
+              </div>
+              <ol class="rail">
+                <li><b>Parts from the library.</b> Templates are the most used body parts of the 3,832 library cars (plates, bricks, tiles, slopes, wedges, panels, windscreens, arches), in four turns, slopes also upside down, voxelised at 4 LDU.</li>
+                <li><b>Layer by layer with a solver.</b> Each layer is chosen as a whole by Google's CP-SAT: the best non-overlapping set, left-right pairs as one unit, neighbours of the same kind merged into bigger parts.</li>
+                <li><b>Fuse the rest.</b> The curved skin that no standard part fits becomes custom elements; scattered ones are merged with the part they touch.</li>
+                <li><b>Colours, glass, wheels, collisions.</b> Each part takes the median colour around it, matched to a LEGO colour; dark glassy areas get transparent parts; wheels are real LEGO wheels at the detected axles. Bullet checks every pair of parts with BrickNet's convex colliders.</li>
+              </ol>
+            </div>
+
+            <div class="pair">
+              <figure class="shot"><div class="stage warm"><span class="lbl sd">greedy fit</span><img width="991" height="713" loading="lazy" src="./media/r/fit_plain.webp" alt="Greedy fit of the sedan"></div><figcaption>Greedy fit: 310 parts + 4 wheels, 62 % of the volume, but 3 separate groups and 149 loose cells.</figcaption></figure>
+              <figure class="shot"><div class="stage"><span class="lbl cy">onion growth + fusing</span><img width="972" height="730" loading="lazy" src="./media/r/fit_grow.webp" alt="Onion growth with fusing of the same input"></div><figcaption>Growth + fusing: 146 parts + 4 wheels, 24 %, but <b>one piece and zero collisions</b>.</figcaption></figure>
+              <span class="vs" aria-hidden="true">vs</span>
+            </div>
+            <p>That is the trade-off we chose: less volume from library parts, but a model that can actually be built. Both numbers are from an early input; the stage fixes above raised growth's coverage on the same car to 52 %.</p>
+
+            <h3 id="build-summary">The whole pipeline, measured</h3>
+            <p>Every number in the chapters above is measured here, on the final build. The chart puts the white-sedan steps together; each row adds the change made in one stage.</p>
+            <div class="bars" role="img" aria-label="Bar chart: share of the white sedan's volume built from library parts. Route 2: 28, 42, 43 percent. Route 3: 48, 50, 52 percent, for the original, plus photo preparation, plus windows only from the photos.">
+              <p class="bars-title">Volume built from library parts, white sedan, onion growth + fusing</p>
+              <p class="bars-sub">Each row adds one change to the row above.</p>
+              <div class="bar-group"><span class="bar-label">Original (YOLOE glass)</span><div class="bar-pair"><div class="bar r2" title="Route 2: 148 parts, 28 %, 20 glass panes"><i style="--v: 28%"></i><em>28 %</em></div><div class="bar r3" title="Route 3: 209 parts, 48 %, 22 glass panes"><i style="--v: 48%"></i><em>48 %</em></div></div></div>
+              <div class="bar-group"><span class="bar-label">+ photo preparation <small>(photo clean-up)</small></span><div class="bar-pair"><div class="bar r2" title="Route 2: 184 parts, 42 %, 40 panes"><i style="--v: 42%"></i><em>42 %</em></div><div class="bar r3" title="Route 3: 252 parts, 50 %, 38 panes"><i style="--v: 50%"></i><em>50 %</em></div></div></div>
+              <div class="bar-group"><span class="bar-label">+ windows only from photos <small>(photo clean-up)</small></span><div class="bar-pair"><div class="bar r2" title="Route 2: 188 parts, 43 %, 24 panes"><i style="--v: 43%"></i><em>43 %</em></div><div class="bar r3" title="Route 3: 251 parts, 52 %, 45 panes"><i style="--v: 52%"></i><em>52 %</em></div></div></div>
+              <div class="legend"><span><i style="background: var(--sand)"></i>Route 2 · Hunyuan3D-2</span><span><i style="background: var(--cyan)"></i>Route 3 · + our ControlNet branch</span></div>
+              <p class="axis-note">Bars on a 0–100 % scale. Hover a bar for part and glass-pane counts.</p>
+            </div>
+
+          </section>
+
+          <!-- ================= 09 SPLICE ================= -->
+          <section class="chapter" id="splice" aria-labelledby="h-splice">
+            <p class="chapter-label">09 · Extension</p>
+            <h2 id="h-splice">Two-car splice: the orange-apple blend, in 3D, in LEGO</h2>
+            <p class="lede">The nose of one real car and the tail of another, built by the same pipeline. It is CS180 Project 2's multiresolution blending, moved from pixels to 3D signed distance fields.</p>
+
+            <div class="flow" style="--arrow-y: 40%">
+              <figure class="step"><div class="stage"><span class="lbl">nose</span><img width="1044" height="741" loading="lazy" src="./media/r/splice_src_621.webp" alt="The cyan Kona as a LEGO-style 3D model"></div><span class="step-n">Car A</span><span class="step-t">Cyan Kona</span><span class="step-d">gives the nose</span></figure>
+              <figure class="step"><div class="stage"><span class="lbl">tail</span><img width="974" height="705" loading="lazy" src="./media/r/splice_src_536.webp" alt="The white sedan as a LEGO-style 3D model"></div><span class="step-n">Car B</span><span class="step-t">White sedan</span><span class="step-d">gives the tail</span></figure>
+              <figure class="step"><div class="stage"><img width="1250" height="569" loading="lazy" src="./media/r/hyb_621_536_wr_shape_side.webp" alt="The spliced shape: cyan nose, white tail"></div><span class="step-n">Blend</span><span class="step-t">One car</span><span class="step-d">pyramid blend of the two shapes</span></figure>
+              <figure class="step"><div class="stage paper"><img width="660" height="540" loading="lazy" src="./media/s/splice_result.webp" alt="The LEGO model of the spliced car"></div><span class="step-n">Build</span><span class="step-t">LEGO hybrid</span><span class="step-d">131 parts + 113 custom + 4 wheels, one piece</span></figure>
+            </div>
+
+            <div class="split narrow-left">
+              <figure class="shot"><div class="stage paper"><img width="700" height="701" loading="lazy" src="./media/splice/orapple.webp" alt="The classic orange and apple blend"></div><figcaption><b>CS180 Project 2:</b> orange + apple with a Laplacian pyramid. Here the "images" are distance-to-surface volumes.</figcaption></figure>
+              <div class="code">
+                <div class="code-h">Pyramid blend of two distance fields</div>
+<pre>La = <span class="f">laplacian_pyramid</span>(sdf_nose, levels=<span class="n">7</span>)
+Lb = <span class="f">laplacian_pyramid</span>(sdf_tail, levels=<span class="n">7</span>)
+Gm = <span class="f">gaussian_pyramid</span>(seam_mask, levels=<span class="n">7</span>)
+
+blend = [g * a + (<span class="n">1</span> - g) * b
+         <span class="k">for</span> a, b, g <span class="k">in</span> <span class="f">zip</span>(La, Lb, Gm)]
+sdf   = <span class="f">collapse</span>(blend)
+<span class="c"># finest band 0.1 m, coarsest ~1.5 m:</span>
+<span class="c"># the roof line changes over a metre,</span>
+<span class="c"># door seams switch right at the cut</span></pre>
+              </div>
+            </div>
+
+            <div class="diagram">
+              <div class="pyr">
+                <span></span><span class="ph">nose car</span><span class="ph">tail car</span><span class="ph">seam mask</span><span class="ph">blended</span>
+                <span class="pl">L6<small>1.54 m</small></span><img width="238" height="92" loading="lazy" src="./media/s/pyr_L6_nose.webp" alt="Coarse level of the nose car's distance field"><img width="238" height="92" loading="lazy" src="./media/s/pyr_L6_tail.webp" alt="Coarse level of the tail car's distance field"><span class="mask" style="--w: 26%"></span><img width="238" height="92" loading="lazy" src="./media/s/pyr_L6_blend.webp" alt="Coarse level, blended">
+                <span class="pl">L3<small>0.19 m</small></span><img width="238" height="93" loading="lazy" src="./media/s/pyr_L3_nose.webp" alt="Middle level of the nose car"><img width="238" height="93" loading="lazy" src="./media/s/pyr_L3_tail.webp" alt="Middle level of the tail car"><span class="mask" style="--w: 3%"></span><img width="238" height="93" loading="lazy" src="./media/s/pyr_L3_blend.webp" alt="Middle level, blended">
+                <span class="pl">L0<small>0.07 m</small></span><img width="238" height="91" loading="lazy" src="./media/s/pyr_L0_nose.webp" alt="Finest level of the nose car"><img width="238" height="91" loading="lazy" src="./media/s/pyr_L0_tail.webp" alt="Finest level of the tail car"><span class="mask" style="--w: 0.4%"></span><img width="238" height="91" loading="lazy" src="./media/s/pyr_L0_blend.webp" alt="Finest level, blended">
+              </div>
+              <p class="d-cap">Three of the seven levels, as a side slice through each signed distance field. The seam mask is soft at coarse levels and sharp at fine ones, exactly as in the 2D orange-apple blend.</p>
+            </div>
+
+            <ol class="rail">
+              <li class="has-fig"><div><b>Same wheels.</b> Each car is scaled so its tyre radius (from the photo hull) is the mean of the two: 0.325 and 0.317 m both become 0.321 m. Then each is scaled sideways so the body width matches; unmatched, one pair turned into a wedge from 1.52 to 2.15 m wide.</div><figure class="rail-fig"><div class="stage paper"><img width="1120" height="380" loading="lazy" src="./media/splice/same_size.webp" alt="Both cars before and after scaling to the same tyre radius"></div><figcaption>Tyre radii 0.325 / 0.317 m → both 0.321 m.</figcaption></figure></li>
+              <li class="has-fig"><div><b>Aligned by axles.</b> The nose car is the frame; the tail car's rear axle goes onto the body's rear axle, and the seam sits at mid wheelbase.</div><figure class="rail-fig"><div class="stage paper"><img width="1120" height="380" loading="lazy" src="./media/splice/axles.webp" alt="Side outlines of both cars aligned by their rear axles, seam at mid wheelbase"></div><figcaption>Rear axle on rear axle; seam at mid wheelbase.</figcaption></figure></li>
+              <li><b>No cross-section matching.</b> Scaling the tail to the nose's cross-section lifted a 536 + 554 roof to 1.88 m, taller than either car (1.74 and 1.69 m). Turned off: 1.79 m.</li>
+              <li><b>Colours are cut, not mixed.</b> Each vertex keeps the colour of the car it came from. Mixing by weight turned white + red into a pinkish brown, which became tan bricks.</li>
+            </ol>
+          </section>
+
+          <!-- ================= 10 RESULTS ================= -->
+          <section class="chapter" id="gallery" aria-labelledby="h-gallery">
+            <p class="chapter-label">10 · Results</p>
+            <h2 id="h-gallery">Eleven real cars in LEGO</h2>
+            <p>All eleven test cars, built with route 2 and onion growth + fusing. Click a car to watch it being built, plate level by plate level. The numbers are library parts, custom elements and the share of the volume covered by library parts.</p>
+            <div class="showcase">
+              <figure class="viewer stage">
+                <img class="viewer-img" src="./media/b/result_536.webp" width="720" height="500" alt="Build animation of the selected LEGO car">
+                <figcaption class="viewer-hud"><span class="hud-id">536</span><b class="hud-name">White sedan</b><span class="hud-stats">198 parts · 146 custom · 39 % · prepared photos, one body colour</span></figcaption>
+                <button class="replay" type="button" aria-label="Replay the build animation">↻ Replay</button>
+              </figure>
+              <div class="picker" role="group" aria-label="Choose a car">
+                <button class="pick-car" type="button" aria-pressed="true" data-src="./media/b/result_536.webp" data-id="536" data-name="White sedan" data-stats="198 parts · 146 custom · 39 % · prepared photos, one body colour"><img width="962" height="682" loading="lazy" src="./media/r/result_536.webp" alt="White sedan"><span>White sedan</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_621.webp" data-id="621" data-name="Cyan Kona" data-stats="161 parts · 93 custom · 62 % · raw photos, YOLOE glass"><img width="1018" height="713" loading="lazy" src="./media/r/result_621.webp" alt="Cyan Kona"><span>Cyan Kona</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_106.webp" data-id="106" data-name="Blue SUV" data-stats="158 parts · 187 custom · 27 % · prepared photos, one body colour"><img width="898" height="700" loading="lazy" src="./media/r/result_106.webp" alt="Blue SUV"><span>Blue SUV</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_250.webp" data-id="250" data-name="Dark red crossover" data-stats="264 parts · 202 custom · 56 % · prepared photos, one body colour"><img width="922" height="727" loading="lazy" src="./media/r/result_250.webp" alt="Dark red crossover"><span>Dark red crossover</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_421.webp" data-id="421" data-name="Dark blue SUV" data-stats="200 parts · 183 custom · 40 % · prepared photos, one body colour"><img width="899" height="647" loading="lazy" src="./media/r/result_421.webp" alt="Dark blue SUV"><span>Dark blue SUV</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_623.webp" data-id="623" data-name="Silver coupe" data-stats="92 parts · 137 custom · 45 % · raw photos, YOLOE glass"><img width="924" height="604" loading="lazy" src="./media/r/result_623.webp" alt="Silver coupe"><span>Silver coupe</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_513.webp" data-id="513" data-name="Silver sedan" data-stats="208 parts · 182 custom · 44 % · raw photos, YOLOE glass"><img width="925" height="646" loading="lazy" src="./media/r/result_513.webp" alt="Silver sedan"><span>Silver sedan</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_464.webp" data-id="464" data-name="Silver city hatchback" data-stats="295 parts · 202 custom · 41 % · prepared photos, one body colour"><img width="940" height="812" loading="lazy" src="./media/r/result_464.webp" alt="Silver city hatchback"><span>Silver city hatchback</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_613.webp" data-id="613" data-name="White sedan II" data-stats="110 parts · 121 custom · 27 % · raw photos, YOLOE glass"><img width="974" height="595" loading="lazy" src="./media/r/result_613.webp" alt="White sedan II"><span>White sedan II</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_554.webp" data-id="554" data-name="Red sports coupe" data-stats="75 parts · 77 custom · 13 % · prepared photos, one body colour"><img width="932" height="692" loading="lazy" src="./media/r/result_554.webp" alt="Red sports coupe"><span>Red sports coupe</span></button>
+                <button class="pick-car" type="button" aria-pressed="false" data-src="./media/b/result_216.webp" data-id="216" data-name="Red sedan" data-stats="193 parts · 170 custom · 33 % · prepared photos, one body colour"><img width="886" height="620" loading="lazy" src="./media/r/result_216.webp" alt="Red sedan"><span>Red sedan</span></button>
+              </div>
+            </div>
+            <p class="table-note">For each car we show the better-looking of two route-2 set-ups. Seven start from prepared photos, with the body paint evened out to one colour before building; four (621, 623, 513, 613) are from an earlier set-up with raw photos and the glass found by YOLOE. Ten models are one connected piece; the blue SUV is in two.</p>
+            <p>For the final demo we packed the pipeline into our team's web app as extra build methods next to Prince's voxel route: route 2, route 3, the version without photo preparation, and the two-car splice. The cars, results and checkpoints (about 6 GB) are in a public Hugging Face dataset, <a href="https://huggingface.co/datasets/daidy643/car2brick-lego-data" target="_blank" rel="noreferrer">daidy643/car2brick-lego-data</a>.</p>
+          </section>
+
+          <!-- ================= 11 CS180 ================= -->
+          <section class="chapter" id="cs180" aria-labelledby="h-cs180">
+            <p class="chapter-label">11 · CS180 ideas &amp; lessons</p>
+            <h2 id="h-cs180">What came from the course, and what we learned</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Course idea</th><th>Where it is in this project</th></tr></thead>
+                <tbody>
+                  <tr><td>Cameras and projection (Project 0)</td><td>The visual hull from posed photos, back-projecting window and part labels onto 3D, and depth maps rendered from each photo's camera for the depth ControlNet.</td></tr>
+                  <tr><td>Image pyramids and multiresolution blending (Project 2)</td><td>The two-car splice: Laplacian pyramids of 3D signed distance fields with a Gaussian pyramid of the seam mask.</td></tr>
+                  <tr><td>Filters and frequencies (Project 2)</td><td>Gaussian displacement fields for grid snapping; a morphological opening that ignores brick seams when scoring LEGO pictures; circular statistics for the stud grid's period and offset.</td></tr>
+                  <tr><td>Diffusion and flow models (Project 3)</td><td>SDXL img2img from photos (SDEdit-style), depth ControlNet, and training a ControlNet branch with Hunyuan3D-2's flow-matching objective.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Lessons</h3>
+            <ul>
+              <li><strong>Diagnose before scaling up.</strong> The VAE round trip showed that Hunyuan's latent space could hold LEGO shapes before we spent GPU days on the ControlNet, and checking the first run early exposed the view-centric data bug at step 1,060 instead of after a full run.</li>
+              <li><strong>Check that the condition is used.</strong> Our ControlNet improved the shapes, but masking its control changed nothing. Without that ablation we would have credited the lattice signal for a gain that came from fine-tuning.</li>
+              <li><strong>One car is not a result.</strong> Every stage fix helped the white sedan, but on 11 cars photo preparation did not raise the average, and the solver alone moves coverage by about 10 points between runs.</li>
+              <li><strong>Separate the look from the structure.</strong> Generative models give the designer's look but no parts that connect; a solver gives parts that connect but no look. Drawing first and solving for parts second gave both.</li>
+            </ul>
+
+            <h3>Limitations</h3>
+            <ul>
+              <li>The 3D shape comes from one LEGO-style picture, so the far side is guessed (made symmetric).</li>
+              <li>Onion growth covers less volume with library parts than a greedy fit; the rest is custom skin that would have to be made.</li>
+              <li>The hull needs a full walk-around with the car always in frame; 437 shows what happens otherwise.</li>
+              <li>Objects in the photos (things on the sedan's boot lid) can be drawn into the LEGO pictures.</li>
+            </ul>
+
+            <a href="#top" class="gradient-button back-top"><span>Back to top</span><span aria-hidden="true">↑</span></a>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="personal-footer">
+        <a href="../" class="personal-logo" aria-label="Back to the portfolio">
+          <span class="logo-mark">DD</span>
+          <span class="logo-copy"><strong>Dongyang Dai</strong><small>ShanghaiTech · UC Berkeley</small></span>
+        </a>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../">Portfolio</a>
+          <a href="#overview">Pipeline</a>
+          <a href="#gallery">Results</a>
+          <a href="https://github.com/Dai-DY" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+        <p>© <span id="current-year">2026</span> Dongyang Dai. CS180 final project.</p>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="lightbox" aria-label="Enlarged figure">
+    <img src="" alt="">
+    <div class="lb-bar"><p></p><button type="button">Close</button></div>
+  </dialog>
+
+  <script src="./script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,2546 @@
+{
+ "106_12650_23736": {
+  "grid_cells": [
+   220,
+   90,
+   82
+  ],
+  "model_cells": 219216,
+  "parts": 196,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.372,
+  "fine_cells_covered": 0.372,
+  "blocks_half_full": 4416,
+  "parts_volume_outside_model": 0.058,
+  "uncovered_cells": 134643,
+  "uncovered_share": 0.614,
+  "surface_parts": 287,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 1264,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 20714,
+  "glass_cells_left_open": 65042,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 116,
+  "window_pane_cells": 34732,
+  "grille_tiles": 0,
+  "grille_region_cells": 172,
+  "planarize": {
+   "planes": 31,
+   "vertex_share_flattened": 0.358,
+   "snapped_to_axis": 28,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 24797,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 10943,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 9147,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 7693,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 7471,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 5340,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 351,
+  "custom_studs_kept": 286,
+  "custom_elements_first": 460,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 88,
+    "largest": 651,
+    "nodes": 747
+   },
+   {
+    "groups": 82,
+    "largest": 653,
+    "nodes": 734
+   },
+   {
+    "groups": 82,
+    "largest": 653,
+    "nodes": 734
+   },
+   {
+    "groups": 82,
+    "largest": 653,
+    "nodes": 734
+   }
+  ],
+  "slivers_dropped": 51,
+  "sliver_cells_dropped": 817,
+  "custom_elements": 305,
+  "custom_cells": 168509,
+  "custom_share_of_model": 0.742,
+  "fine_cells_covered_with_custom": 0.948,
+  "connected_groups": 1,
+  "largest_group": 501,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.12,
+  "fuse": {
+   "parts_fused": 91,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 31,
+     "loose_pairs": 30,
+     "collision_pairs": 177
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 5
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 1
+    }
+   ],
+   "collisions_after": {
+    "stud": 231,
+    "custom-part": 1,
+    "custom": 4
+   },
+   "fused_elements": 37
+  },
+  "parts_by_kind": {
+   "plate": 120,
+   "slope": 37,
+   "other": 26,
+   "curve": 6,
+   "tile": 7
+  },
+  "top_parts": [
+   [
+    "plate 1x1",
+    18
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    16
+   ],
+   [
+    "plate 1x2",
+    13
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    11
+   ],
+   [
+    "brick 1x2",
+    6
+   ],
+   [
+    "brick 1x1",
+    6
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    6
+   ],
+   [
+    "plate 1x4",
+    5
+   ],
+   [
+    "brick 1x2 with curved top",
+    5
+   ],
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    4
+   ],
+   [
+    "brick 1x4x1.333 with curved top",
+    4
+   ],
+   [
+    "brick 1x4x1.333 with curved top without understuds",
+    4
+   ],
+   [
+    "brick 1x2x2 without centre studs",
+    4
+   ],
+   [
+    "arch 1x3x2 inverted",
+    4
+   ],
+   [
+    "slope brick 33 3x1",
+    4
+   ]
+  ],
+  "seconds": 231
+ },
+ "250_26778_55253": {
+  "grid_cells": [
+   165,
+   90,
+   68
+  ],
+  "model_cells": 254378,
+  "parts": 200,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.453,
+  "fine_cells_covered": 0.456,
+  "blocks_half_full": 5086,
+  "parts_volume_outside_model": 0.057,
+  "uncovered_cells": 138083,
+  "uncovered_share": 0.543,
+  "surface_parts": 281,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 452,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 1.0,
+  "glass_outer_cells": 7638,
+  "glass_cells_left_open": 39860,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 74,
+  "window_pane_cells": 14340,
+  "grille_tiles": 0,
+  "grille_region_cells": 332,
+  "planarize": {
+   "planes": 29,
+   "vertex_share_flattened": 0.363,
+   "snapped_to_axis": 18,
+   "largest": [
+    {
+     "normal": [
+      0.455,
+      -0.004,
+      0.89
+     ],
+     "vertices": 12094,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 14490,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.005,
+      -0.956,
+      0.294
+     ],
+     "vertices": 11948,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 5030,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.002,
+      0.952,
+      0.307
+     ],
+     "vertices": 10993,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 8980,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 211,
+  "custom_studs_kept": 274,
+  "custom_elements_first": 362,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 112,
+    "largest": 532,
+    "nodes": 643
+   },
+   {
+    "groups": 112,
+    "largest": 532,
+    "nodes": 643
+   },
+   {
+    "groups": 112,
+    "largest": 532,
+    "nodes": 643
+   },
+   {
+    "groups": 112,
+    "largest": 532,
+    "nodes": 643
+   }
+  ],
+  "slivers_dropped": 56,
+  "sliver_cells_dropped": 1253,
+  "custom_elements": 200,
+  "custom_cells": 134398,
+  "custom_share_of_model": 0.527,
+  "fine_cells_covered_with_custom": 0.923,
+  "connected_groups": 1,
+  "largest_group": 400,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.166,
+  "fuse": {
+   "parts_fused": 81,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 56,
+     "loose_pairs": 55,
+     "collision_pairs": 193
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 126,
+    "custom": 1
+   },
+   "fused_elements": 24
+  },
+  "parts_by_kind": {
+   "plate": 140,
+   "slope": 27,
+   "curve": 5,
+   "other": 24,
+   "tile": 4
+  },
+  "top_parts": [
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    19
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    18
+   ],
+   [
+    "brick 1x1",
+    14
+   ],
+   [
+    "plate 1x2",
+    13
+   ],
+   [
+    "brick 1x2 with groove",
+    10
+   ],
+   [
+    "plate 1x1",
+    10
+   ],
+   [
+    "brick 1x2x2 without centre studs",
+    9
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    8
+   ],
+   [
+    "brick 1x2 without centre stud",
+    7
+   ],
+   [
+    "slope plate 45.73 2x1",
+    6
+   ],
+   [
+    "brick 1x2 with curved top",
+    5
+   ],
+   [
+    "brick 2x3",
+    4
+   ],
+   [
+    "plate 1x10",
+    4
+   ],
+   [
+    "plate 1x6",
+    4
+   ],
+   [
+    "plate 1x3",
+    4
+   ]
+  ],
+  "seconds": 356
+ },
+ "421_58370_112528": {
+  "grid_cells": [
+   210,
+   100,
+   72
+  ],
+  "model_cells": 334032,
+  "parts": 312,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.405,
+  "fine_cells_covered": 0.408,
+  "blocks_half_full": 6804,
+  "parts_volume_outside_model": 0.077,
+  "uncovered_cells": 195546,
+  "uncovered_share": 0.585,
+  "surface_parts": 439,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 1546,
+  "tiles_made_plates": 7,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 11032,
+  "glass_cells_left_open": 53814,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 84,
+  "window_pane_cells": 19798,
+  "grille_tiles": 0,
+  "grille_region_cells": 426,
+  "planarize": {
+   "planes": 28,
+   "vertex_share_flattened": 0.243,
+   "snapped_to_axis": 21,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 7112,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 5273,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 9004,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 6372,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.358,
+      -0.004,
+      0.934
+     ],
+     "vertices": 5437,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 4580,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 343,
+  "custom_studs_kept": 387,
+  "custom_elements_first": 494,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 114,
+    "largest": 820,
+    "nodes": 933
+   },
+   {
+    "groups": 107,
+    "largest": 820,
+    "nodes": 926
+   },
+   {
+    "groups": 107,
+    "largest": 820,
+    "nodes": 926
+   },
+   {
+    "groups": 107,
+    "largest": 820,
+    "nodes": 926
+   }
+  ],
+  "slivers_dropped": 34,
+  "sliver_cells_dropped": 813,
+  "custom_elements": 318,
+  "custom_cells": 200593,
+  "custom_share_of_model": 0.591,
+  "fine_cells_covered_with_custom": 0.935,
+  "connected_groups": 1,
+  "largest_group": 630,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.132,
+  "fuse": {
+   "parts_fused": 127,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 73,
+     "loose_pairs": 72,
+     "collision_pairs": 220
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 13
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 2
+    }
+   ],
+   "collisions_after": {
+    "stud": 279,
+    "part": 2,
+    "custom-part": 2,
+    "custom": 2
+   },
+   "fused_elements": 53
+  },
+  "parts_by_kind": {
+   "plate": 228,
+   "other": 24,
+   "slope": 51,
+   "curve": 9
+  },
+  "top_parts": [
+   [
+    "plate 1x1",
+    36
+   ],
+   [
+    "plate 1x2",
+    24
+   ],
+   [
+    "plate 1x3",
+    20
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    19
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    16
+   ],
+   [
+    "brick 1x2x2 without centre studs",
+    14
+   ],
+   [
+    "brick 1x1",
+    12
+   ],
+   [
+    "brick 2x4",
+    9
+   ],
+   [
+    "brick 1x2 with groove",
+    9
+   ],
+   [
+    "brick 1x12",
+    7
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    6
+   ],
+   [
+    "brick 1x2",
+    6
+   ],
+   [
+    "slope plate 45.73 2x1",
+    6
+   ],
+   [
+    "brick 2x2",
+    5
+   ],
+   [
+    "plate 1x4",
+    5
+   ]
+  ],
+  "seconds": 369
+ },
+ "464_65811_129850": {
+  "grid_cells": [
+   170,
+   90,
+   86
+  ],
+  "model_cells": 358942,
+  "parts": 236,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.34,
+  "fine_cells_covered": 0.343,
+  "blocks_half_full": 7206,
+  "parts_volume_outside_model": 0.062,
+  "uncovered_cells": 235941,
+  "uncovered_share": 0.657,
+  "surface_parts": 373,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 1962,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 7068,
+  "glass_cells_left_open": 38654,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 68,
+  "window_pane_cells": 13440,
+  "grille_tiles": 0,
+  "grille_region_cells": 186,
+  "planarize": {
+   "planes": 24,
+   "vertex_share_flattened": 0.351,
+   "snapped_to_axis": 14,
+   "largest": [
+    {
+     "normal": [
+      0.466,
+      -0.001,
+      0.885
+     ],
+     "vertices": 18400,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 16281,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 16291,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 17709,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 12960,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 12916,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 252,
+  "custom_studs_kept": 503,
+  "custom_elements_first": 465,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 154,
+    "largest": 684,
+    "nodes": 838
+   },
+   {
+    "groups": 150,
+    "largest": 684,
+    "nodes": 833
+   },
+   {
+    "groups": 150,
+    "largest": 684,
+    "nodes": 833
+   },
+   {
+    "groups": 150,
+    "largest": 684,
+    "nodes": 833
+   }
+  ],
+  "slivers_dropped": 51,
+  "sliver_cells_dropped": 932,
+  "custom_elements": 239,
+  "custom_cells": 222872,
+  "custom_share_of_model": 0.621,
+  "fine_cells_covered_with_custom": 0.92,
+  "connected_groups": 1,
+  "largest_group": 475,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.155,
+  "fuse": {
+   "parts_fused": 137,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 99,
+     "loose_pairs": 98,
+     "collision_pairs": 256
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 8
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 186
+   },
+   "fused_elements": 42
+  },
+  "parts_by_kind": {
+   "plate": 161,
+   "slope": 35,
+   "other": 26,
+   "curve": 4,
+   "tile": 10
+  },
+  "top_parts": [
+   [
+    "plate 1x2",
+    26
+   ],
+   [
+    "plate 1x1",
+    21
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    18
+   ],
+   [
+    "brick 1x4x1.333 with curved top",
+    12
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    10
+   ],
+   [
+    "plate 2x3",
+    8
+   ],
+   [
+    "brick 1x1",
+    8
+   ],
+   [
+    "brick 2x4",
+    7
+   ],
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    7
+   ],
+   [
+    "plate 1x4",
+    7
+   ],
+   [
+    "brick 1x2 with groove",
+    6
+   ],
+   [
+    "slope brick 31 1x2x0.667 with black turbo sticker",
+    6
+   ],
+   [
+    "tile 2x4",
+    5
+   ],
+   [
+    "brick 4x6 with reinforced underside",
+    4
+   ],
+   [
+    "slope brick 33 3x3",
+    4
+   ]
+  ],
+  "seconds": 400
+ },
+ "513_73531_142820": {
+  "grid_cells": [
+   215,
+   100,
+   72
+  ],
+  "model_cells": 406082,
+  "parts": 216,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.507,
+  "fine_cells_covered": 0.509,
+  "blocks_half_full": 8242,
+  "parts_volume_outside_model": 0.04,
+  "uncovered_cells": 197971,
+  "uncovered_share": 0.488,
+  "surface_parts": 342,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 654,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 6594,
+  "glass_cells_left_open": 32772,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 48,
+  "window_pane_cells": 12002,
+  "grille_tiles": 0,
+  "grille_region_cells": 422,
+  "planarize": {
+   "planes": 28,
+   "vertex_share_flattened": 0.462,
+   "snapped_to_axis": 22,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 22442,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 13485,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 13424,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.418,
+      -0.0,
+      0.908
+     ],
+     "vertices": 9890,
+     "snapped": false
+    },
+    {
+     "normal": [
+      -0.343,
+      0.001,
+      0.939
+     ],
+     "vertices": 9955,
+     "snapped": false
+    },
+    {
+     "normal": [
+      -0.425,
+      0.001,
+      -0.905
+     ],
+     "vertices": 8356,
+     "snapped": false
+    }
+   ]
+  },
+  "custom_with_model_surface": 256,
+  "custom_studs_kept": 282,
+  "custom_elements_first": 334,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 102,
+    "largest": 575,
+    "nodes": 676
+   },
+   {
+    "groups": 97,
+    "largest": 575,
+    "nodes": 671
+   },
+   {
+    "groups": 97,
+    "largest": 575,
+    "nodes": 671
+   },
+   {
+    "groups": 97,
+    "largest": 575,
+    "nodes": 671
+   }
+  ],
+  "slivers_dropped": 10,
+  "sliver_cells_dropped": 260,
+  "custom_elements": 193,
+  "custom_cells": 194511,
+  "custom_share_of_model": 0.476,
+  "fine_cells_covered_with_custom": 0.95,
+  "connected_groups": 1,
+  "largest_group": 409,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.215,
+  "fuse": {
+   "parts_fused": 126,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 87,
+     "loose_pairs": 86,
+     "collision_pairs": 213
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 10
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 173,
+    "custom-part": 3
+   },
+   "fused_elements": 44
+  },
+  "parts_by_kind": {
+   "plate": 186,
+   "slope": 11,
+   "other": 15,
+   "tile": 4
+  },
+  "top_parts": [
+   [
+    "brick 1x12",
+    14
+   ],
+   [
+    "brick 1x1",
+    14
+   ],
+   [
+    "plate 2x2",
+    13
+   ],
+   [
+    "brick 2x4",
+    12
+   ],
+   [
+    "brick 1x4x1.333 with curved top",
+    12
+   ],
+   [
+    "plate 1x1",
+    12
+   ],
+   [
+    "brick 4x6 with reinforced underside",
+    11
+   ],
+   [
+    "arch 1x2x1 inverted",
+    10
+   ],
+   [
+    "plate 1x3",
+    10
+   ],
+   [
+    "brick 2x10",
+    9
+   ],
+   [
+    "brick 1x16",
+    8
+   ],
+   [
+    "brick 2x6",
+    8
+   ],
+   [
+    "plate 2x3",
+    7
+   ],
+   [
+    "plate 1x4",
+    5
+   ],
+   [
+    "slope brick 45 2x2",
+    4
+   ]
+  ],
+  "seconds": 351
+ },
+ "536_77981_150833": {
+  "grid_cells": [
+   210,
+   90,
+   72
+  ],
+  "model_cells": 334134,
+  "parts": 251,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.525,
+  "fine_cells_covered": 0.521,
+  "blocks_half_full": 6770,
+  "parts_volume_outside_model": 0.036,
+  "uncovered_cells": 158420,
+  "uncovered_share": 0.474,
+  "surface_parts": 348,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 996,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 5162,
+  "glass_cells_left_open": 24946,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 45,
+  "window_pane_cells": 9330,
+  "grille_tiles": 0,
+  "grille_region_cells": 544,
+  "planarize": {
+   "planes": 19,
+   "vertex_share_flattened": 0.323,
+   "snapped_to_axis": 13,
+   "largest": [
+    {
+     "normal": [
+      0.515,
+      0.002,
+      0.857
+     ],
+     "vertices": 10355,
+     "snapped": false
+    },
+    {
+     "normal": [
+      -0.378,
+      -0.002,
+      0.926
+     ],
+     "vertices": 8058,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 5866,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 8311,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 11184,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 6514,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 257,
+  "custom_studs_kept": 406,
+  "custom_elements_first": 356,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 97,
+    "largest": 604,
+    "nodes": 704
+   },
+   {
+    "groups": 97,
+    "largest": 604,
+    "nodes": 704
+   },
+   {
+    "groups": 97,
+    "largest": 604,
+    "nodes": 704
+   },
+   {
+    "groups": 97,
+    "largest": 604,
+    "nodes": 704
+   }
+  ],
+  "slivers_dropped": 32,
+  "sliver_cells_dropped": 675,
+  "custom_elements": 228,
+  "custom_cells": 157689,
+  "custom_share_of_model": 0.468,
+  "fine_cells_covered_with_custom": 0.954,
+  "connected_groups": 1,
+  "largest_group": 479,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.107,
+  "fuse": {
+   "parts_fused": 97,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 67,
+     "loose_pairs": 68,
+     "collision_pairs": 140
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 2
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 200,
+    "part": 2
+   },
+   "fused_elements": 58
+  },
+  "parts_by_kind": {
+   "plate": 202,
+   "slope": 22,
+   "other": 18,
+   "curve": 4,
+   "tile": 5
+  },
+  "top_parts": [
+   [
+    "plate 1x2",
+    29
+   ],
+   [
+    "brick 1x2x2 without centre studs",
+    26
+   ],
+   [
+    "plate 1x1",
+    25
+   ],
+   [
+    "brick 1x1",
+    16
+   ],
+   [
+    "brick 1x16",
+    12
+   ],
+   [
+    "brick 2x10",
+    9
+   ],
+   [
+    "plate 3x4 with 4 studs in centre",
+    8
+   ],
+   [
+    "brick 2x4",
+    7
+   ],
+   [
+    "plate 1x3",
+    7
+   ],
+   [
+    "slope plate 45.73 2x1",
+    6
+   ],
+   [
+    "slope brick 33 3x4",
+    5
+   ],
+   [
+    "brick 2x8",
+    5
+   ],
+   [
+    "plate 2x10",
+    5
+   ],
+   [
+    "plate 2x8",
+    5
+   ],
+   [
+    "plate 1x4",
+    5
+   ]
+  ],
+  "seconds": 353
+ },
+ "554_79569_156630": {
+  "grid_cells": [
+   145,
+   90,
+   60
+  ],
+  "model_cells": 174860,
+  "parts": 123,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.207,
+  "fine_cells_covered": 0.211,
+  "blocks_half_full": 3570,
+  "parts_volume_outside_model": 0.119,
+  "uncovered_cells": 137508,
+  "uncovered_share": 0.786,
+  "surface_parts": 216,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 990,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 1.0,
+  "glass_outer_cells": 1474,
+  "glass_cells_left_open": 5484,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 11,
+  "window_pane_cells": 1876,
+  "grille_tiles": 0,
+  "grille_region_cells": 522,
+  "planarize": {
+   "planes": 22,
+   "vertex_share_flattened": 0.228,
+   "snapped_to_axis": 15,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 11531,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 13241,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 10326,
+     "snapped": true
+    },
+    {
+     "normal": [
+      -0.259,
+      0.0,
+      0.966
+     ],
+     "vertices": 8304,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 6568,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.235,
+      -0.003,
+      0.972
+     ],
+     "vertices": 8795,
+     "snapped": false
+    }
+   ]
+  },
+  "custom_with_model_surface": 165,
+  "custom_studs_kept": 238,
+  "custom_elements_first": 233,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 82,
+    "largest": 368,
+    "nodes": 449
+   },
+   {
+    "groups": 77,
+    "largest": 368,
+    "nodes": 444
+   },
+   {
+    "groups": 77,
+    "largest": 368,
+    "nodes": 444
+   },
+   {
+    "groups": 77,
+    "largest": 368,
+    "nodes": 444
+   }
+  ],
+  "slivers_dropped": 14,
+  "sliver_cells_dropped": 290,
+  "custom_elements": 101,
+  "custom_cells": 128387,
+  "custom_share_of_model": 0.724,
+  "fine_cells_covered_with_custom": 0.905,
+  "connected_groups": 1,
+  "largest_group": 224,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.094,
+  "fuse": {
+   "parts_fused": 93,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 63,
+     "loose_pairs": 62,
+     "collision_pairs": 181
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 2
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 149,
+    "custom-part": 1
+   },
+   "fused_elements": 35
+  },
+  "parts_by_kind": {
+   "slope": 17,
+   "plate": 89,
+   "other": 13,
+   "curve": 4
+  },
+  "top_parts": [
+   [
+    "plate 1x2",
+    29
+   ],
+   [
+    "plate 1x1",
+    13
+   ],
+   [
+    "slope plate 45.73 2x1",
+    10
+   ],
+   [
+    "plate 1x4",
+    6
+   ],
+   [
+    "slope brick 65 2x2x2 with centre tube",
+    5
+   ],
+   [
+    "brick 2x4",
+    4
+   ],
+   [
+    "plate 1x8",
+    4
+   ],
+   [
+    "brick 2x6",
+    3
+   ],
+   [
+    "plate 1x3",
+    3
+   ],
+   [
+    "slope brick 31 1x2x0.667",
+    3
+   ],
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    2
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    2
+   ],
+   [
+    "slope brick curved 2x3x0.667 with fin and 2 top studs",
+    2
+   ],
+   [
+    "brick 1x4 without centre studs",
+    2
+   ],
+   [
+    "brick 1x2x2 without understud",
+    2
+   ]
+  ],
+  "seconds": 214
+ },
+ "613_98246_195988": {
+  "grid_cells": [
+   170,
+   90,
+   54
+  ],
+  "model_cells": 196402,
+  "parts": 145,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.261,
+  "fine_cells_covered": 0.263,
+  "blocks_half_full": 4050,
+  "parts_volume_outside_model": 0.063,
+  "uncovered_cells": 143179,
+  "uncovered_share": 0.729,
+  "surface_parts": 237,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 366,
+  "tiles_made_plates": 1,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 1.0,
+  "glass_outer_cells": 2346,
+  "glass_cells_left_open": 13776,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 22,
+  "window_pane_cells": 3732,
+  "grille_tiles": 0,
+  "grille_region_cells": 152,
+  "planarize": {
+   "planes": 40,
+   "vertex_share_flattened": 0.676,
+   "snapped_to_axis": 24,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 28912,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.319,
+      -0.001,
+      0.948
+     ],
+     "vertices": 12775,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 10916,
+     "snapped": true
+    },
+    {
+     "normal": [
+      -0.355,
+      -0.001,
+      0.935
+     ],
+     "vertices": 11821,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 7597,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 7811,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 120,
+  "custom_studs_kept": 224,
+  "custom_elements_first": 232,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 70,
+    "largest": 400,
+    "nodes": 469
+   },
+   {
+    "groups": 68,
+    "largest": 400,
+    "nodes": 467
+   },
+   {
+    "groups": 68,
+    "largest": 400,
+    "nodes": 467
+   },
+   {
+    "groups": 68,
+    "largest": 400,
+    "nodes": 467
+   }
+  ],
+  "slivers_dropped": 17,
+  "sliver_cells_dropped": 372,
+  "custom_elements": 127,
+  "custom_cells": 140449,
+  "custom_share_of_model": 0.693,
+  "fine_cells_covered_with_custom": 0.924,
+  "connected_groups": 1,
+  "largest_group": 272,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.116,
+  "fuse": {
+   "parts_fused": 92,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 51,
+     "loose_pairs": 50,
+     "collision_pairs": 169
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 7
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 1
+    }
+   ],
+   "collisions_after": {
+    "stud": 153
+   },
+   "fused_elements": 32
+  },
+  "parts_by_kind": {
+   "plate": 93,
+   "slope": 29,
+   "other": 18,
+   "curve": 4,
+   "tile": 1
+  },
+  "top_parts": [
+   [
+    "plate 1x1",
+    28
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    10
+   ],
+   [
+    "arch 1x3x2 inverted",
+    8
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    7
+   ],
+   [
+    "arch 1x2x1 inverted",
+    6
+   ],
+   [
+    "plate 1x3",
+    6
+   ],
+   [
+    "slope brick 65 2x2x2 with centre tube",
+    4
+   ],
+   [
+    "plate 1x4",
+    4
+   ],
+   [
+    "slope brick curved 2x2x2 3 triple with two top studs",
+    4
+   ],
+   [
+    "slope plate 45.73 2x1",
+    4
+   ],
+   [
+    "brick 1x2 without centre stud",
+    4
+   ],
+   [
+    "plate 1x2",
+    4
+   ],
+   [
+    "brick 2x6",
+    3
+   ],
+   [
+    "plate 2x6",
+    3
+   ],
+   [
+    "brick 1x4x0.667 with curved top",
+    3
+   ]
+  ],
+  "seconds": 248
+ },
+ "621_101777_202473": {
+  "grid_cells": [
+   135,
+   80,
+   52
+  ],
+  "model_cells": 98078,
+  "parts": 87,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.345,
+  "fine_cells_covered": 0.35,
+  "blocks_half_full": 2026,
+  "parts_volume_outside_model": 0.107,
+  "uncovered_cells": 63046,
+  "uncovered_share": 0.643,
+  "surface_parts": 134,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 1838,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 9650,
+  "glass_cells_left_open": 27460,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 43,
+  "window_pane_cells": 15436,
+  "grille_tiles": 0,
+  "grille_region_cells": 164,
+  "planarize": {
+   "planes": 18,
+   "vertex_share_flattened": 0.176,
+   "snapped_to_axis": 14,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 9204,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 11305,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 19363,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 5801,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 7103,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 5697,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 175,
+  "custom_studs_kept": 112,
+  "custom_elements_first": 200,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 22,
+    "largest": 313,
+    "nodes": 334
+   },
+   {
+    "groups": 22,
+    "largest": 313,
+    "nodes": 334
+   },
+   {
+    "groups": 22,
+    "largest": 313,
+    "nodes": 334
+   },
+   {
+    "groups": 22,
+    "largest": 313,
+    "nodes": 334
+   }
+  ],
+  "slivers_dropped": 15,
+  "sliver_cells_dropped": 396,
+  "custom_elements": 156,
+  "custom_cells": 77646,
+  "custom_share_of_model": 0.775,
+  "fine_cells_covered_with_custom": 0.956,
+  "connected_groups": 1,
+  "largest_group": 243,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.116,
+  "fuse": {
+   "parts_fused": 47,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 7,
+     "loose_pairs": 6,
+     "collision_pairs": 78
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 3
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 90,
+    "custom-part": 2
+   },
+   "fused_elements": 19
+  },
+  "parts_by_kind": {
+   "plate": 56,
+   "slope": 18,
+   "other": 8,
+   "tile": 3,
+   "curve": 2
+  },
+  "top_parts": [
+   [
+    "plate 1x2 with 3 teeth in-line",
+    8
+   ],
+   [
+    "plate 1x8",
+    6
+   ],
+   [
+    "plate 1x1",
+    6
+   ],
+   [
+    "brick 2x4",
+    5
+   ],
+   [
+    "brick 1x4x0.667 with curved top",
+    5
+   ],
+   [
+    "plate 1x2",
+    5
+   ],
+   [
+    "panel 1x2x2 with solid studs",
+    4
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    4
+   ],
+   [
+    "slope brick 33 3x3",
+    2
+   ],
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    2
+   ],
+   [
+    "slope brick 45 2x4 double",
+    2
+   ],
+   [
+    "brick 1x4x1.333 with curved top without understuds",
+    2
+   ],
+   [
+    "slope brick 18 4x1",
+    2
+   ],
+   [
+    "brick 1x2 with groove",
+    2
+   ],
+   [
+    "arch 1x2x1 inverted",
+    2
+   ]
+  ],
+  "seconds": 168
+ },
+ "623_102793_204924": {
+  "grid_cells": [
+   205,
+   90,
+   64
+  ],
+  "model_cells": 253542,
+  "parts": 219,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.46,
+  "fine_cells_covered": 0.466,
+  "blocks_half_full": 5238,
+  "parts_volume_outside_model": 0.075,
+  "uncovered_cells": 133786,
+  "uncovered_share": 0.528,
+  "surface_parts": 310,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 936,
+  "tiles_made_plates": 0,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.999,
+  "glass_outer_cells": 8710,
+  "glass_cells_left_open": 42560,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 65,
+  "window_pane_cells": 14986,
+  "grille_tiles": 0,
+  "grille_region_cells": 440,
+  "planarize": {
+   "planes": 21,
+   "vertex_share_flattened": 0.29,
+   "snapped_to_axis": 14,
+   "largest": [
+    {
+     "normal": [
+      0.418,
+      0.0,
+      0.908
+     ],
+     "vertices": 8170,
+     "snapped": false
+    },
+    {
+     "normal": [
+      -0.302,
+      -0.007,
+      0.953
+     ],
+     "vertices": 11042,
+     "snapped": false
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 5302,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 5887,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 4998,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.219,
+      -0.004,
+      0.976
+     ],
+     "vertices": 6948,
+     "snapped": false
+    }
+   ]
+  },
+  "custom_with_model_surface": 256,
+  "custom_studs_kept": 329,
+  "custom_elements_first": 394,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 123,
+    "largest": 582,
+    "nodes": 704
+   },
+   {
+    "groups": 123,
+    "largest": 582,
+    "nodes": 704
+   },
+   {
+    "groups": 123,
+    "largest": 582,
+    "nodes": 704
+   },
+   {
+    "groups": 123,
+    "largest": 582,
+    "nodes": 704
+   }
+  ],
+  "slivers_dropped": 74,
+  "sliver_cells_dropped": 1286,
+  "custom_elements": 239,
+  "custom_cells": 137993,
+  "custom_share_of_model": 0.537,
+  "fine_cells_covered_with_custom": 0.937,
+  "connected_groups": 1,
+  "largest_group": 458,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.144,
+  "fuse": {
+   "parts_fused": 91,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 49,
+     "loose_pairs": 48,
+     "collision_pairs": 149
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 1
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 226,
+    "custom": 2
+   },
+   "fused_elements": 43
+  },
+  "parts_by_kind": {
+   "plate": 142,
+   "slope": 42,
+   "other": 23,
+   "curve": 3,
+   "tile": 9
+  },
+  "top_parts": [
+   [
+    "plate 1x1",
+    18
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    16
+   ],
+   [
+    "brick 1x2x2 without understud",
+    10
+   ],
+   [
+    "brick 1x2 without centre stud",
+    10
+   ],
+   [
+    "plate 1x2 with 3 teeth in-line",
+    8
+   ],
+   [
+    "slope brick 65 2x2x2 without centre tube",
+    7
+   ],
+   [
+    "brick 1x6 without centre studs with internal ribs",
+    7
+   ],
+   [
+    "brick 1x2x2 without centre studs",
+    7
+   ],
+   [
+    "brick 2x3",
+    6
+   ],
+   [
+    "slope brick 45 2x2",
+    6
+   ],
+   [
+    "plate 1x4",
+    6
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    6
+   ],
+   [
+    "brick 1x1",
+    6
+   ],
+   [
+    "slope brick 45 1x1 double",
+    6
+   ],
+   [
+    "plate 1x2",
+    5
+   ]
+  ],
+  "seconds": 288
+ },
+ "216_22830_48436": {
+  "grid_cells": [
+   215,
+   90,
+   72
+  ],
+  "model_cells": 298836,
+  "parts": 229,
+  "wheels": 4,
+  "templates": 2021,
+  "model_volume_covered": 0.43,
+  "fine_cells_covered": 0.427,
+  "blocks_half_full": 6060,
+  "parts_volume_outside_model": 0.073,
+  "uncovered_cells": 169365,
+  "uncovered_share": 0.567,
+  "surface_parts": 326,
+  "inner_parts": 0,
+  "gap_parts": 0,
+  "model_studs_cut_cells": 1226,
+  "tiles_made_plates": 1,
+  "smoothing_rounds": 10,
+  "symmetric": true,
+  "symmetry_iou": 0.998,
+  "glass_outer_cells": 1122,
+  "glass_cells_left_open": 3068,
+  "snot_parts": 0,
+  "finish": {},
+  "window_panes": 11,
+  "window_pane_cells": 1356,
+  "grille_tiles": 0,
+  "grille_region_cells": 248,
+  "planarize": {
+   "planes": 21,
+   "vertex_share_flattened": 0.339,
+   "snapped_to_axis": 16,
+   "largest": [
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 25343,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "vertices": 15702,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "vertices": 15955,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": 6735,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 7612,
+     "snapped": true
+    },
+    {
+     "normal": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "vertices": 6730,
+     "snapped": true
+    }
+   ]
+  },
+  "custom_with_model_surface": 204,
+  "custom_studs_kept": 269,
+  "custom_elements_first": 299,
+  "parts_made_custom": 0,
+  "connection_rounds": [
+   {
+    "groups": 75,
+    "largest": 549,
+    "nodes": 625
+   },
+   {
+    "groups": 68,
+    "largest": 550,
+    "nodes": 617
+   },
+   {
+    "groups": 68,
+    "largest": 550,
+    "nodes": 617
+   },
+   {
+    "groups": 68,
+    "largest": 550,
+    "nodes": 617
+   }
+  ],
+  "slivers_dropped": 22,
+  "sliver_cells_dropped": 474,
+  "custom_elements": 169,
+  "custom_cells": 162428,
+  "custom_share_of_model": 0.536,
+  "fine_cells_covered_with_custom": 0.949,
+  "connected_groups": 1,
+  "largest_group": 398,
+  "loose_groups_sizes": [],
+  "loose_parts": [],
+  "loose_custom_elements": 0,
+  "loose_custom_cells": 0,
+  "note": "wheels have no axles / holders yet and are left out of the connection check",
+  "outer_faces_matched": 0.221,
+  "fuse": {
+   "parts_fused": 97,
+   "rounds": [
+    {
+     "round": 0,
+     "groups": 46,
+     "loose_pairs": 45,
+     "collision_pairs": 174
+    },
+    {
+     "round": 1,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 7
+    },
+    {
+     "round": 2,
+     "groups": 1,
+     "loose_pairs": 0,
+     "collision_pairs": 0
+    }
+   ],
+   "collisions_after": {
+    "stud": 197
+   },
+   "fused_elements": 35
+  },
+  "parts_by_kind": {
+   "plate": 152,
+   "slope": 34,
+   "other": 18,
+   "curve": 7,
+   "tile": 18
+  },
+  "top_parts": [
+   [
+    "plate 1x1",
+    24
+   ],
+   [
+    "plate 1x2",
+    15
+   ],
+   [
+    "slope brick 45 1x1 double",
+    12
+   ],
+   [
+    "plate 1x3",
+    11
+   ],
+   [
+    "slope brick 45 2x1 with cutout and without stud",
+    10
+   ],
+   [
+    "brick 2x10",
+    9
+   ],
+   [
+    "brick 1x12",
+    7
+   ],
+   [
+    "brick 1x1x3",
+    6
+   ],
+   [
+    "slope brick curved 2x3x0.667 with fin and 2 top studs",
+    6
+   ],
+   [
+    "brick 1x2",
+    6
+   ],
+   [
+    "brick 1x1",
+    6
+   ],
+   [
+    "slope plate 45.73 2x1",
+    6
+   ],
+   [
+    "brick 2x6",
+    4
+   ],
+   [
+    "brick 2x4",
+    4
+   ],
+   [
+    "panel 1x2x3 reinforced with hollow studs",
+    4
+   ]
+  ],
+  "seconds": 294,
+  "_cfg": "old-r3-raw"
+ }
+}

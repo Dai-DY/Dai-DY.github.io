@@ -28,7 +28,7 @@
   let pending = false;
   function updateCurrent() {
     pending = false;
-    const offset = 140;
+    const offset = 140 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1);
     let current = null;
     for (const entry of entries) {
       if (entry.target.getBoundingClientRect().top <= offset) current = entry;
